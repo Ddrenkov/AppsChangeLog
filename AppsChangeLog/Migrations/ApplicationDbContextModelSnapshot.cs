@@ -114,6 +114,36 @@ namespace AppsChangeLog.Migrations
                     b.ToTable("ApplicationReleases");
                 });
 
+            modelBuilder.Entity("AppsChangeLog.Models.ReleaseChange", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ReleaseId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReleaseId");
+
+                    b.ToTable("ReleaseChanges");
+                });
+
             modelBuilder.Entity("AppsChangeLog.Models.User", b =>
                 {
                     b.Property<string>("Id")
@@ -371,6 +401,17 @@ namespace AppsChangeLog.Migrations
                     b.Navigation("Application");
                 });
 
+            modelBuilder.Entity("AppsChangeLog.Models.ReleaseChange", b =>
+                {
+                    b.HasOne("AppsChangeLog.Models.ApplicationRelease", "Release")
+                        .WithMany("Changes")
+                        .HasForeignKey("ReleaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Release");
+                });
+
             modelBuilder.Entity("AppsChangeLog.Models.User", b =>
                 {
                     b.HasOne("AppsChangeLog.Models.Vendor", "Vendor")
@@ -440,6 +481,11 @@ namespace AppsChangeLog.Migrations
             modelBuilder.Entity("AppsChangeLog.Models.ApplicationCategory", b =>
                 {
                     b.Navigation("Applications");
+                });
+
+            modelBuilder.Entity("AppsChangeLog.Models.ApplicationRelease", b =>
+                {
+                    b.Navigation("Changes");
                 });
 
             modelBuilder.Entity("AppsChangeLog.Models.Vendor", b =>

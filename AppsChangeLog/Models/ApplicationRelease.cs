@@ -22,5 +22,8 @@ namespace AppsChangeLog.Models
         [Display(Name = "Import instructions")]
         [Required(ErrorMessage = "Enter the steps for importing this version.")]
         public string ImportInstructions { get; set; } = string.Empty;
+
+        public ICollection<ReleaseChange> Changes { get; set; }
+            = new List<ReleaseChange>();
     }
 }

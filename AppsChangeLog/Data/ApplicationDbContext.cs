@@ -21,6 +21,8 @@ namespace AppsChangeLog.Data
 
         public DbSet<ApplicationRelease> ApplicationReleases => Set<ApplicationRelease>();
 
+        public DbSet<ReleaseChange> ReleaseChanges => Set<ReleaseChange>();
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -46,6 +48,12 @@ namespace AppsChangeLog.Data
             builder.Entity<ApplicationRelease>()
                 .HasIndex(r => new { r.ApplicationId, r.VersionNumber })
                 .IsUnique();
+
+            builder.Entity<ReleaseChange>()
+                .HasOne(c => c.Release)
+                .WithMany(r => r.Changes)
+                .HasForeignKey(c => c.ReleaseId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.Entity<User>()
                 .HasOne(u => u.Vendor)
