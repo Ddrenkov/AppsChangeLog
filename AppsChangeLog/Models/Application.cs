@@ -31,5 +31,10 @@ namespace AppsChangeLog.Models
         public int VendorId { get; set; }
 
         public Vendor Vendor { get; set; } = null!;
+
+        [Display(Name = "Category")]
+        public int? CategoryId { get; set; }
+
+        public ApplicationCategory? Category { get; set; }
     }
 }

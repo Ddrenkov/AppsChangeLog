@@ -1,4 +1,4 @@
-﻿using AppsChangeLog.Models;
+using AppsChangeLog.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using AppEntity = AppsChangeLog.Models.Application;
@@ -17,6 +17,8 @@ namespace AppsChangeLog.Data
 
         public DbSet<Vendor> Vendors => Set<Vendor>();
 
+        public DbSet<ApplicationCategory> ApplicationCategories => Set<ApplicationCategory>();
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -25,6 +27,12 @@ namespace AppsChangeLog.Data
                 .HasOne(a => a.Vendor)
                 .WithMany(v => v.Applications)
                 .HasForeignKey(a => a.VendorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<AppEntity>()
+                .HasOne(a => a.Category)
+                .WithMany(c => c.Applications)
+                .HasForeignKey(a => a.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.Entity<User>()
