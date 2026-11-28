@@ -36,5 +36,8 @@ namespace AppsChangeLog.Models
         public int? CategoryId { get; set; }
 
         public ApplicationCategory? Category { get; set; }
+
+        public ICollection<ApplicationRelease> Releases { get; set; }
+            = new List<ApplicationRelease>();
     }
 }

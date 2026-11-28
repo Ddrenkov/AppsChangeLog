@@ -19,6 +19,8 @@ namespace AppsChangeLog.Data
 
         public DbSet<ApplicationCategory> ApplicationCategories => Set<ApplicationCategory>();
 
+        public DbSet<ApplicationRelease> ApplicationReleases => Set<ApplicationRelease>();
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -34,6 +36,16 @@ namespace AppsChangeLog.Data
                 .WithMany(c => c.Applications)
                 .HasForeignKey(a => a.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<ApplicationRelease>()
+                .HasOne(r => r.Application)
+                .WithMany(a => a.Releases)
+                .HasForeignKey(r => r.ApplicationId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<ApplicationRelease>()
+                .HasIndex(r => new { r.ApplicationId, r.VersionNumber })
+                .IsUnique();
 
             builder.Entity<User>()
                 .HasOne(u => u.Vendor)

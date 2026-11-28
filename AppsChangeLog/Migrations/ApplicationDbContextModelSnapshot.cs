@@ -83,6 +83,37 @@ namespace AppsChangeLog.Migrations
                     b.ToTable("ApplicationCategories");
                 });
 
+            modelBuilder.Entity("AppsChangeLog.Models.ApplicationRelease", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApplicationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ImportInstructions")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ReleaseDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("VersionNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId", "VersionNumber")
+                        .IsUnique();
+
+                    b.ToTable("ApplicationReleases");
+                });
+
             modelBuilder.Entity("AppsChangeLog.Models.User", b =>
                 {
                     b.Property<string>("Id")
@@ -329,6 +360,17 @@ namespace AppsChangeLog.Migrations
                     b.Navigation("Vendor");
                 });
 
+            modelBuilder.Entity("AppsChangeLog.Models.ApplicationRelease", b =>
+                {
+                    b.HasOne("AppsChangeLog.Models.Application", "Application")
+                        .WithMany("Releases")
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+                });
+
             modelBuilder.Entity("AppsChangeLog.Models.User", b =>
                 {
                     b.HasOne("AppsChangeLog.Models.Vendor", "Vendor")
@@ -388,6 +430,11 @@ namespace AppsChangeLog.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("AppsChangeLog.Models.Application", b =>
+                {
+                    b.Navigation("Releases");
                 });
 
             modelBuilder.Entity("AppsChangeLog.Models.ApplicationCategory", b =>
