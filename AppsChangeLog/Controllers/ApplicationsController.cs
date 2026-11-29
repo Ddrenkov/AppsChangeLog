@@ -1,37 +1,30 @@
-using AppsChangeLog.Data;
+using AppsChangeLog.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 using AppEntity = AppsChangeLog.Models.Application;
-using AppUser = AppsChangeLog.Models.User;
 
 namespace AppsChangeLog.Controllers
 {
     [Authorize]
     public class ApplicationsController : Controller
     {
-        private readonly ApplicationDbContext context;
-        private readonly UserManager<AppUser> userManager;
+        private readonly IApplicationService applicationService;
 
-        public ApplicationsController(
-            ApplicationDbContext context,
-            UserManager<AppUser> userManager)
+        public ApplicationsController(IApplicationService applicationService)
         {
-            this.context = context;
-            this.userManager = userManager;
+            this.applicationService = applicationService;
         }
 
         [HttpGet]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Index()
         {
-            var applications = await context.Applications
-                .AsNoTracking()
-                .Include(a => a.Vendor)
-                .OrderBy(a => a.Name)
-                .ToListAsync();
+            var applications = await applicationService.GetVisibleAsync(User);
+            if (applications == null)
+            {
+                return Forbid();
+            }
 
             return View(applications);
         }
@@ -39,17 +32,8 @@ namespace AppsChangeLog.Controllers
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
-            var application = await context.Applications
-                .AsNoTracking()
-                .Include(a => a.Vendor)
-                .FirstOrDefaultAsync(a => a.Id == id);
-
+            var application = await applicationService.GetByIdAsync(id, User);
             if (application == null)
-            {
-                return NotFound();
-            }
-
-            if (!await CanAccessApplicationAsync(application.VendorId))
             {
                 return NotFound();
             }
@@ -62,11 +46,7 @@ namespace AppsChangeLog.Controllers
         public async Task<IActionResult> Create()
         {
             await LoadVendorsAsync();
-
-            return View(new AppEntity
-            {
-                ReleaseDate = DateTime.Today
-            });
+            return View(new AppEntity { ReleaseDate = DateTime.Today });
         }
 
         [HttpPost]
@@ -76,48 +56,39 @@ namespace AppsChangeLog.Controllers
             [Bind("Name,WhatWasChanged,CurrVersion,InstructionsForImport,ReleaseDate,VendorId")]
             AppEntity application)
         {
-            await ValidateApplicationAsync(application);
+            ModelState.Remove(nameof(AppEntity.Vendor));
 
-            if (!ModelState.IsValid)
+            if (ModelState.IsValid)
             {
-                await LoadVendorsAsync(application.VendorId);
-                return View(application);
+                var result = await applicationService.CreateAsync(application, User);
+                if (result.Status == ApplicationOperationStatus.Forbidden)
+                {
+                    return Forbid();
+                }
+
+                if (result.Status == ApplicationOperationStatus.Success)
+                {
+                    return RedirectToAction(nameof(Index));
+                }
+
+                AddErrors(result);
             }
 
-            application.Name = application.Name.Trim();
-            application.WhatWasChanged = application.WhatWasChanged.Trim();
-            application.CurrVersion = application.CurrVersion.Trim();
-            application.InstructionsForImport = application.InstructionsForImport.Trim();
-
-            application.Vendor = await context.Vendors
-                .FirstAsync(v => v.Id == application.VendorId);
-
-            context.Applications.Add(application);
-            await context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(Index));
+            await LoadVendorsAsync(application.VendorId);
+            return View(application);
         }
 
         [HttpGet]
         [Authorize(Roles = "Admin,Vendor")]
         public async Task<IActionResult> Edit(int id)
         {
-            var application = await context.Applications
-                .AsNoTracking()
-                .FirstOrDefaultAsync(a => a.Id == id);
-
+            var application = await applicationService.GetByIdAsync(id, User);
             if (application == null)
             {
                 return NotFound();
             }
 
-            if (!await CanAccessApplicationAsync(application.VendorId))
-            {
-                return Forbid();
-            }
-
             await LoadVendorsAsync(application.VendorId);
-
             return View(application);
         }
 
@@ -129,58 +100,50 @@ namespace AppsChangeLog.Controllers
             [Bind("Name,WhatWasChanged,CurrVersion,InstructionsForImport,ReleaseDate,VendorId")]
             AppEntity application)
         {
-            var existingApplication = await context.Applications
-                .FirstOrDefaultAsync(a => a.Id == id);
-
+            var existingApplication = await applicationService.GetByIdAsync(id, User);
             if (existingApplication == null)
             {
                 return NotFound();
             }
 
-            if (!await CanAccessApplicationAsync(existingApplication.VendorId))
-            {
-                return Forbid();
-            }
-
+            ModelState.Remove(nameof(AppEntity.Vendor));
             if (!User.IsInRole("Admin"))
             {
                 application.VendorId = existingApplication.VendorId;
+                ModelState.Remove(nameof(AppEntity.VendorId));
             }
 
-            await ValidateApplicationAsync(application);
-
-            if (!ModelState.IsValid)
+            if (ModelState.IsValid)
             {
-                application.Id = id;
-                await LoadVendorsAsync(application.VendorId);
+                var result = await applicationService.UpdateAsync(id, application, User);
+                if (result.Status == ApplicationOperationStatus.NotFound)
+                {
+                    return NotFound();
+                }
 
-                return View(application);
+                if (result.Status == ApplicationOperationStatus.Forbidden)
+                {
+                    return Forbid();
+                }
+
+                if (result.Status == ApplicationOperationStatus.Success)
+                {
+                    return RedirectToAction(nameof(Details), new { id });
+                }
+
+                AddErrors(result);
             }
 
-            existingApplication.Name = application.Name.Trim();
-            existingApplication.WhatWasChanged =
-                application.WhatWasChanged.Trim();
-            existingApplication.CurrVersion =
-                application.CurrVersion.Trim();
-            existingApplication.InstructionsForImport =
-                application.InstructionsForImport.Trim();
-            existingApplication.ReleaseDate = application.ReleaseDate;
-            existingApplication.VendorId = application.VendorId;
-
-            await context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(Details), new { id });
+            application.Id = id;
+            await LoadVendorsAsync(application.VendorId);
+            return View(application);
         }
 
         [HttpGet]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
-            var application = await context.Applications
-                .AsNoTracking()
-                .Include(a => a.Vendor)
-                .FirstOrDefaultAsync(a => a.Id == id);
-
+            var application = await applicationService.GetByIdAsync(id, User);
             if (application == null)
             {
                 return NotFound();
@@ -195,78 +158,31 @@ namespace AppsChangeLog.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var application = await context.Applications.FindAsync(id);
-
-            if (application == null)
+            var result = await applicationService.DeleteAsync(id, User);
+            if (result.Status == ApplicationOperationStatus.NotFound)
             {
                 return NotFound();
             }
 
-            context.Applications.Remove(application);
-            await context.SaveChangesAsync();
+            if (result.Status == ApplicationOperationStatus.Forbidden)
+            {
+                return Forbid();
+            }
 
             return RedirectToAction(nameof(Index));
         }
 
-        private async Task<bool> CanAccessApplicationAsync(int vendorId)
-        {
-            if (User.IsInRole("Admin"))
-            {
-                return true;
-            }
-
-            var user = await userManager.GetUserAsync(User);
-
-            return User.IsInRole("Vendor")
-                && user != null
-                && user.VendorID == vendorId;
-        }
-
         private async Task LoadVendorsAsync(int? selectedId = null)
         {
-            var query = context.Vendors.AsNoTracking();
-
-            if (!User.IsInRole("Admin"))
-            {
-                var user = await userManager.GetUserAsync(User);
-
-                var vendorId = user?.VendorID;
-
-                query = query.Where(v => v.Id == vendorId);
-            }
-
-            var vendors = await query
-                .OrderBy(v => v.Name)
-                .ToListAsync();
-
-            ViewBag.Vendors = new SelectList(
-                vendors, "Id", "Name", selectedId);
+            var vendors = await applicationService.GetVendorsAsync(User);
+            ViewBag.Vendors = new SelectList(vendors, "Id", "Name", selectedId);
         }
 
-        private async Task ValidateApplicationAsync(AppEntity application)
+        private void AddErrors(ApplicationOperationResult result)
         {
-            ModelState.Remove(nameof(AppEntity.Vendor));
-
-            if (!User.IsInRole("Admin"))
+            foreach (var error in result.Errors)
             {
-                ModelState.Remove(nameof(AppEntity.VendorId));
-            }
-
-            var vendorExists = await context.Vendors
-                .AnyAsync(v => v.Id == application.VendorId);
-
-            if (!vendorExists)
-            {
-                ModelState.AddModelError(
-                    nameof(AppEntity.VendorId),
-                    "Select a valid vendor.");
-            }
-
-            if (application.ReleaseDate == default)
-            {
-                ModelState.AddModelError(
-                    nameof(AppEntity.ReleaseDate),
-                    "Enter a release date.");
+                ModelState.AddModelError(error.Key, error.Value);
             }
         }
     }

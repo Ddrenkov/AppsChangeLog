@@ -1,47 +1,29 @@
 using System.Diagnostics;
-using AppsChangeLog.Data;
 using AppsChangeLog.Models;
+using AppsChangeLog.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 
 namespace AppsChangeLog.Controllers
 {
     [Authorize]
     public class HomeController : Controller
     {
-        private readonly ApplicationDbContext context;
-        private readonly UserManager<User> userManager;
+        private readonly IApplicationService applicationService;
 
         public HomeController(
-            ApplicationDbContext context,
-            UserManager<User> userManager)
+            IApplicationService applicationService)
         {
-            this.context = context;
-            this.userManager = userManager;
+            this.applicationService = applicationService;
         }
 
         public async Task<IActionResult> Index()
         {
-            var query = context.Applications.AsNoTracking();
-
-            if (!User.IsInRole("Admin"))
+            var applications = await applicationService.GetVisibleAsync(User);
+            if (applications == null)
             {
-                var user = await userManager.GetUserAsync(User);
-
-                if (!User.IsInRole("Vendor") || user?.VendorID == null)
-                {
-                    return Forbid();
-                }
-
-                query = query.Where(a => a.VendorId == user.VendorID.Value);
+                return Forbid();
             }
-
-            var applications = await query
-                .Include(a => a.Vendor)
-                .OrderBy(a => a.Name)
-                .ToListAsync();
 
             return View(applications);
         }

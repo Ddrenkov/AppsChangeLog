@@ -1,0 +1,220 @@
+using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
+using AppsChangeLog.Data;
+using AppsChangeLog.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using AppEntity = AppsChangeLog.Models.Application;
+
+namespace AppsChangeLog.Services
+{
+    public class ApplicationService : IApplicationService
+    {
+        private readonly ApplicationDbContext context;
+        private readonly UserManager<User> userManager;
+
+        public ApplicationService(ApplicationDbContext context, UserManager<User> userManager)
+        {
+            this.context = context;
+            this.userManager = userManager;
+        }
+
+        public async Task<IReadOnlyList<AppEntity>?> GetVisibleAsync(ClaimsPrincipal user)
+        {
+            if (user.Identity?.IsAuthenticated != true)
+            {
+                return null;
+            }
+
+            var query = context.Applications.AsNoTracking();
+            if (!user.IsInRole("Admin"))
+            {
+                var vendorId = await GetVendorIdAsync(user);
+                if (vendorId == null)
+                {
+                    return null;
+                }
+
+                query = query.Where(a => a.VendorId == vendorId.Value);
+            }
+
+            return await query.Include(a => a.Vendor).OrderBy(a => a.Name).ToListAsync();
+        }
+
+        public async Task<AppEntity?> GetByIdAsync(int id, ClaimsPrincipal user)
+        {
+            if (user.Identity?.IsAuthenticated != true)
+            {
+                return null;
+            }
+
+            var query = context.Applications.AsNoTracking();
+            if (!user.IsInRole("Admin"))
+            {
+                var vendorId = await GetVendorIdAsync(user);
+                if (vendorId == null)
+                {
+                    return null;
+                }
+
+                query = query.Where(a => a.VendorId == vendorId.Value);
+            }
+
+            return await query.Include(a => a.Vendor).FirstOrDefaultAsync(a => a.Id == id);
+        }
+
+        public async Task<IReadOnlyList<Vendor>> GetVendorsAsync(ClaimsPrincipal user)
+        {
+            if (user.Identity?.IsAuthenticated != true)
+            {
+                return Array.Empty<Vendor>();
+            }
+
+            var query = context.Vendors.AsNoTracking();
+            if (!user.IsInRole("Admin"))
+            {
+                var vendorId = await GetVendorIdAsync(user);
+                if (vendorId == null)
+                {
+                    return Array.Empty<Vendor>();
+                }
+
+                query = query.Where(v => v.Id == vendorId.Value);
+            }
+
+            return await query.OrderBy(v => v.Name).ToListAsync();
+        }
+
+        public async Task<ApplicationOperationResult> CreateAsync(AppEntity application, ClaimsPrincipal user)
+        {
+            if (!IsAdmin(user))
+            {
+                return new() { Status = ApplicationOperationStatus.Forbidden };
+            }
+
+            var errors = await ValidateAsync(application);
+            if (errors.Count > 0)
+            {
+                return new() { Status = ApplicationOperationStatus.Invalid, Errors = errors };
+            }
+
+            var entity = new AppEntity();
+            CopyFields(application, entity);
+            context.Applications.Add(entity);
+            await context.SaveChangesAsync();
+
+            return new() { Status = ApplicationOperationStatus.Success };
+        }
+
+        public async Task<ApplicationOperationResult> UpdateAsync(
+            int id, AppEntity application, ClaimsPrincipal user)
+        {
+            if (user.Identity?.IsAuthenticated != true)
+            {
+                return new() { Status = ApplicationOperationStatus.Forbidden };
+            }
+
+            var entity = await context.Applications.FindAsync(id);
+            if (entity == null)
+            {
+                return new() { Status = ApplicationOperationStatus.NotFound };
+            }
+
+            if (!IsAdmin(user))
+            {
+                var vendorId = await GetVendorIdAsync(user);
+                if (vendorId == null || entity.VendorId != vendorId.Value)
+                {
+                    return new() { Status = ApplicationOperationStatus.Forbidden };
+                }
+
+                // Vendor users cannot move an application to another vendor.
+                application.VendorId = entity.VendorId;
+            }
+
+            var errors = await ValidateAsync(application);
+            if (errors.Count > 0)
+            {
+                return new() { Status = ApplicationOperationStatus.Invalid, Errors = errors };
+            }
+
+            CopyFields(application, entity);
+            await context.SaveChangesAsync();
+
+            return new() { Status = ApplicationOperationStatus.Success };
+        }
+
+        public async Task<ApplicationOperationResult> DeleteAsync(int id, ClaimsPrincipal user)
+        {
+            if (!IsAdmin(user))
+            {
+                return new() { Status = ApplicationOperationStatus.Forbidden };
+            }
+
+            var application = await context.Applications.FindAsync(id);
+            if (application == null)
+            {
+                return new() { Status = ApplicationOperationStatus.NotFound };
+            }
+
+            context.Applications.Remove(application);
+            await context.SaveChangesAsync();
+
+            return new() { Status = ApplicationOperationStatus.Success };
+        }
+
+        private async Task<int?> GetVendorIdAsync(ClaimsPrincipal principal)
+        {
+            if (!principal.IsInRole("Vendor"))
+            {
+                return null;
+            }
+
+            var user = await userManager.GetUserAsync(principal);
+            return user?.VendorID;
+        }
+
+        private static bool IsAdmin(ClaimsPrincipal user)
+        {
+            return user.Identity?.IsAuthenticated == true && user.IsInRole("Admin");
+        }
+
+        private async Task<Dictionary<string, string>> ValidateAsync(AppEntity application)
+        {
+            var errors = new Dictionary<string, string>();
+            var validationResults = new List<ValidationResult>();
+            Validator.TryValidateObject(
+                application, new ValidationContext(application), validationResults, true);
+
+            foreach (var result in validationResults)
+            {
+                foreach (var member in result.MemberNames.DefaultIfEmpty(string.Empty))
+                {
+                    errors.TryAdd(member, result.ErrorMessage ?? "Enter a valid value.");
+                }
+            }
+
+            if (application.ReleaseDate == default)
+            {
+                errors[nameof(AppEntity.ReleaseDate)] = "Enter a release date.";
+            }
+
+            if (!await context.Vendors.AnyAsync(v => v.Id == application.VendorId))
+            {
+                errors[nameof(AppEntity.VendorId)] = "Select a valid vendor.";
+            }
+
+            return errors;
+        }
+
+        private static void CopyFields(AppEntity source, AppEntity target)
+        {
+            target.Name = source.Name.Trim();
+            target.WhatWasChanged = source.WhatWasChanged.Trim();
+            target.CurrVersion = source.CurrVersion.Trim();
+            target.InstructionsForImport = source.InstructionsForImport.Trim();
+            target.ReleaseDate = source.ReleaseDate;
+            target.VendorId = source.VendorId;
+        }
+    }
+}

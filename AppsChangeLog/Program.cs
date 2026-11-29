@@ -1,5 +1,6 @@
 using AppsChangeLog.Data;
 using AppsChangeLog.Models;
+using AppsChangeLog.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,8 @@ namespace AppsChangeLog
 
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+            builder.Services.AddScoped<IApplicationService, ApplicationService>();
 
             builder.Services.AddIdentity<User, IdentityRole>(options =>
                     {
