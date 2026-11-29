@@ -5,6 +5,8 @@ VisualStudioVersion = 17.12.35514.174 d17.12
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AppsChangeLog", "AppsChangeLog\AppsChangeLog.csproj", "{CBACBC6C-DCB5-4503-8EF9-DBA44505BF7E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AppsChangeLog.Tests", "AppsChangeLog.Tests\AppsChangeLog.Tests.csproj", "{431A2CC8-7F37-4FEB-8012-EF6D5E3ED55F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{CBACBC6C-DCB5-4503-8EF9-DBA44505BF7E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CBACBC6C-DCB5-4503-8EF9-DBA44505BF7E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CBACBC6C-DCB5-4503-8EF9-DBA44505BF7E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{431A2CC8-7F37-4FEB-8012-EF6D5E3ED55F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{431A2CC8-7F37-4FEB-8012-EF6D5E3ED55F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{431A2CC8-7F37-4FEB-8012-EF6D5E3ED55F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{431A2CC8-7F37-4FEB-8012-EF6D5E3ED55F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

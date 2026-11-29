@@ -96,6 +96,16 @@ Run `Update-Database` for the database you choose. Data from the old database wi
 
 No API keys or other service accounts are needed.
 
+## Tests
+
+Run the tests from the solution folder:
+
+```powershell
+dotnet test AppsChangeLog.sln
+```
+
+The tests check service rules for apps, vendors, and releases. Each test uses a separate database in memory. Your SQL Server data is not changed. These tests do not check SQL Server constraints or migrations.
+
 ## If you get an error
 
 - If **https** does not start, try **http**.
