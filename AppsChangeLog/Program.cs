@@ -19,6 +19,7 @@ namespace AppsChangeLog
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddScoped<IApplicationService, ApplicationService>();
+            builder.Services.AddScoped<IVendorService, VendorService>();
 
             builder.Services.AddIdentity<User, IdentityRole>(options =>
                     {

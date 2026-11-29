@@ -1,28 +1,28 @@
-using AppsChangeLog.Data;
 using AppsChangeLog.Models;
+using AppsChangeLog.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace AppsChangeLog.Controllers
 {
     [Authorize(Roles = "Admin")]
     public class VendorsController : Controller
     {
-        private readonly ApplicationDbContext context;
+        private readonly IVendorService vendorService;
 
-        public VendorsController(ApplicationDbContext context)
+        public VendorsController(IVendorService vendorService)
         {
-            this.context = context;
+            this.vendorService = vendorService;
         }
 
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var vendors = await context.Vendors
-                .AsNoTracking()
-                .OrderBy(v => v.Name)
-                .ToListAsync();
+            var vendors = await vendorService.GetAllAsync(User);
+            if (vendors == null)
+            {
+                return Forbid();
+            }
 
             return View(vendors);
         }
@@ -30,11 +30,7 @@ namespace AppsChangeLog.Controllers
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
-            var vendor = await context.Vendors
-                .AsNoTracking()
-                .Include(v => v.Applications)
-                .FirstOrDefaultAsync(v => v.Id == id);
-
+            var vendor = await vendorService.GetByIdAsync(id, User);
             if (vendor == null)
             {
                 return NotFound();
@@ -54,30 +50,29 @@ namespace AppsChangeLog.Controllers
         public async Task<IActionResult> Create(
             [Bind("Name,ContactEmail")] Vendor vendor)
         {
-            if (!ModelState.IsValid)
+            if (ModelState.IsValid)
             {
-                return View(vendor);
+                var result = await vendorService.CreateAsync(vendor, User);
+                if (result.Status == VendorOperationStatus.Forbidden)
+                {
+                    return Forbid();
+                }
+
+                if (result.Status == VendorOperationStatus.Success)
+                {
+                    return RedirectToAction(nameof(Index));
+                }
+
+                AddErrors(result);
             }
 
-            var newVendor = new Vendor
-            {
-                Name = vendor.Name.Trim(),
-                ContactEmail = vendor.ContactEmail?.Trim()
-            };
-
-            context.Vendors.Add(newVendor);
-            await context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(Index));
+            return View(vendor);
         }
 
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            var vendor = await context.Vendors
-                .AsNoTracking()
-                .FirstOrDefaultAsync(v => v.Id == id);
-
+            var vendor = await vendorService.GetByIdAsync(id, User);
             if (vendor == null)
             {
                 return NotFound();
@@ -92,34 +87,39 @@ namespace AppsChangeLog.Controllers
             int id,
             [Bind("Name,ContactEmail")] Vendor vendor)
         {
-            var existingVendor = await context.Vendors.FindAsync(id);
+            if (ModelState.IsValid)
+            {
+                var result = await vendorService.UpdateAsync(id, vendor, User);
+                if (result.Status == VendorOperationStatus.NotFound)
+                {
+                    return NotFound();
+                }
 
-            if (existingVendor == null)
+                if (result.Status == VendorOperationStatus.Forbidden)
+                {
+                    return Forbid();
+                }
+
+                if (result.Status == VendorOperationStatus.Success)
+                {
+                    return RedirectToAction(nameof(Index));
+                }
+
+                AddErrors(result);
+            }
+            else if (await vendorService.GetByIdAsync(id, User) == null)
             {
                 return NotFound();
             }
 
-            if (!ModelState.IsValid)
-            {
-                vendor.Id = id;
-                return View(vendor);
-            }
-
-            existingVendor.Name = vendor.Name.Trim();
-            existingVendor.ContactEmail = vendor.ContactEmail?.Trim();
-
-            await context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(Index));
+            vendor.Id = id;
+            return View(vendor);
         }
 
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
-            var vendor = await context.Vendors
-                .AsNoTracking()
-                .FirstOrDefaultAsync(v => v.Id == id);
-
+            var vendor = await vendorService.GetByIdAsync(id, User);
             if (vendor == null)
             {
                 return NotFound();
@@ -133,32 +133,38 @@ namespace AppsChangeLog.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var vendor = await context.Vendors.FindAsync(id);
+            var result = await vendorService.DeleteAsync(id, User);
+            if (result.Status == VendorOperationStatus.NotFound)
+            {
+                return NotFound();
+            }
 
+            if (result.Status == VendorOperationStatus.Forbidden)
+            {
+                return Forbid();
+            }
+
+            if (result.Status == VendorOperationStatus.Success)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            var vendor = await vendorService.GetByIdAsync(id, User);
             if (vendor == null)
             {
                 return NotFound();
             }
 
-            var hasApplications = await context.Applications
-                .AnyAsync(a => a.VendorId == id);
+            AddErrors(result);
+            return View("Delete", vendor);
+        }
 
-            var hasUsers = await context.Users
-                .AnyAsync(u => u.VendorID == id);
-
-            if (hasApplications || hasUsers)
+        private void AddErrors(VendorOperationResult result)
+        {
+            foreach (var error in result.Errors)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    "Cannot delete a vendor that has applications or users.");
-
-                return View("Delete", vendor);
+                ModelState.AddModelError(error.Key, error.Value);
             }
-
-            context.Vendors.Remove(vendor);
-            await context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(Index));
         }
     }
 }
