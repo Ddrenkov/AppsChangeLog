@@ -1,0 +1,15 @@
+@model AppsChangeLog.Models.ApplicationCategory
+@{
+    ViewData["Title"] = "Delete category";
+}
+
+<div class="page-header"><h1>Delete category</h1></div>
+<div class="content-panel">
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+    <p>Delete category <strong>@Model.Name</strong>?</p>
+    <p class="text-muted">A category used by applications cannot be deleted.</p>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

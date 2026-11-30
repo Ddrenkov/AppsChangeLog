@@ -21,6 +21,7 @@ namespace AppsChangeLog
             builder.Services.AddScoped<IApplicationService, ApplicationService>();
             builder.Services.AddScoped<IVendorService, VendorService>();
             builder.Services.AddScoped<IReleaseService, ReleaseService>();
+            builder.Services.AddScoped<ICategoryService, CategoryService>();
 
             builder.Services.AddIdentity<User, IdentityRole>(options =>
                     {

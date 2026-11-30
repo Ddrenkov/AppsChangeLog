@@ -36,6 +36,11 @@
                 Manage users
             </a>
 
+            <a class="sidebar-link @(currentController == "Categories" ? "active" : "")"
+               asp-controller="Categories" asp-action="Index">
+                Manage categories
+            </a>
+
             <a class="sidebar-link @(currentController == "Applications" ? "active" : "")"
                asp-controller="Applications"
                asp-action="Index">
