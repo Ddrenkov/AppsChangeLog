@@ -10,6 +10,8 @@ You must log in to use the website.
 
 Admins can add, edit, and delete apps and vendors. They can also create vendor accounts and delete them.
 
+Admins can manage app categories too. You can choose a category when adding or editing an app, or leave it empty. A category cannot be deleted while an app uses it.
+
 Vendor users can see and edit their own vendor’s apps. They cannot see apps from other vendors or add and delete apps.
 
 You cannot delete a vendor while it has apps or users. Admin accounts are also protected from deletion.
