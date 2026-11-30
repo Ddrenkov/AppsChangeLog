@@ -1,4 +1,4 @@
-@model AppsChangeLog.Models.Application
+@model AppsChangeLog.ViewModels.ApplicationFormViewModel
 
 <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
@@ -22,12 +22,20 @@
     <label asp-for="VendorId" class="form-label"></label>
 
     <select asp-for="VendorId"
-            asp-items="ViewBag.Vendors"
+            asp-items="Model.VendorOptions"
             class="form-select">
         <option value="">Select a vendor</option>
     </select>
 
     <span asp-validation-for="VendorId" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="CategoryId" class="form-label"></label>
+    <select asp-for="CategoryId" asp-items="Model.CategoryOptions" class="form-select">
+        <option value="">No category</option>
+    </select>
+    <span asp-validation-for="CategoryId" class="text-danger"></span>
 </div>
 
 <div class="mb-3">

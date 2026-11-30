@@ -29,6 +29,9 @@
         <dt class="col-sm-3">Vendor</dt>
         <dd class="col-sm-9">@Model.Vendor.Name</dd>
 
+        <dt class="col-sm-3">Category</dt>
+        <dd class="col-sm-9">@(Model.Category?.Name ?? "Not assigned")</dd>
+
         <dt class="col-sm-3">Release date</dt>
         <dd class="col-sm-9">
             @Model.ReleaseDate.ToString("dd MMM yyyy")

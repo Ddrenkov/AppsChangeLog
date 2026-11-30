@@ -38,7 +38,8 @@ namespace AppsChangeLog.Services
                 query = query.Where(a => a.VendorId == vendorId.Value);
             }
 
-            return await query.Include(a => a.Vendor).OrderBy(a => a.Name).ToListAsync();
+            return await query.Include(a => a.Vendor).Include(a => a.Category)
+                .OrderBy(a => a.Name).ToListAsync();
         }
 
         public async Task<AppEntity?> GetByIdAsync(int id, ClaimsPrincipal user)
@@ -60,7 +61,8 @@ namespace AppsChangeLog.Services
                 query = query.Where(a => a.VendorId == vendorId.Value);
             }
 
-            return await query.Include(a => a.Vendor).FirstOrDefaultAsync(a => a.Id == id);
+            return await query.Include(a => a.Vendor).Include(a => a.Category)
+                .FirstOrDefaultAsync(a => a.Id == id);
         }
 
         public async Task<IReadOnlyList<Vendor>> GetVendorsAsync(ClaimsPrincipal user)
@@ -204,6 +206,17 @@ namespace AppsChangeLog.Services
                 errors[nameof(AppEntity.VendorId)] = "Select a valid vendor.";
             }
 
+            if (application.CategoryId.HasValue
+                && !await context.ApplicationCategories.AnyAsync(c => c.Id == application.CategoryId.Value))
+            {
+                errors[nameof(AppEntity.CategoryId)] = "Select a valid category.";
+            }
+
+            if (application.CurrVersion?.Length > 50)
+            {
+                errors[nameof(AppEntity.CurrVersion)] = "The version number cannot exceed 50 characters.";
+            }
+
             return errors;
         }
 
@@ -215,6 +228,7 @@ namespace AppsChangeLog.Services
             target.InstructionsForImport = source.InstructionsForImport.Trim();
             target.ReleaseDate = source.ReleaseDate;
             target.VendorId = source.VendorId;
+            target.CategoryId = source.CategoryId;
         }
     }
 }
