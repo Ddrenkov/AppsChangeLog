@@ -1,0 +1,30 @@
+@model AppsChangeLog.Models.ApplicationRelease
+@{ ViewData["Title"] = "Release " + Model.VersionNumber; }
+<div class="page-header">
+    <h1>@Model.Application.Name — @Model.VersionNumber</h1>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit release</a>
+</div>
+<div class="content-panel mb-4">
+    <p><strong>Release date:</strong> @Model.ReleaseDate.ToString("dd MMM yyyy")</p>
+    <h2 class="h5">Import instructions</h2>
+    <div class="release-text">@Model.ImportInstructions</div>
+</div>
+<div class="page-header">
+    <h2 class="h4">Changes</h2>
+    <a asp-controller="ReleaseChanges" asp-action="Create" asp-route-id="@Model.Id" class="btn btn-primary">Add change</a>
+</div>
+@foreach (var change in Model.Changes.OrderBy(c => c.Id))
+{
+    <div class="content-panel mb-3">
+        <h3 class="h5">@change.Title</h3>
+        <p class="text-muted">@change.Type</p>
+        <div class="release-text mb-3">@change.Description</div>
+        <a asp-controller="ReleaseChanges" asp-action="Edit" asp-route-id="@change.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+        <a asp-controller="ReleaseChanges" asp-action="Delete" asp-route-id="@change.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+    </div>
+}
+@if (!Model.Changes.Any())
+{
+    <p class="text-muted">No changes have been added to this release.</p>
+}
+<a asp-controller="Applications" asp-action="Details" asp-route-id="@Model.ApplicationId" class="btn btn-secondary mt-3">Back to application</a>

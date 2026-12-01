@@ -1,0 +1,17 @@
+@model AppsChangeLog.ViewModels.ReleaseFormViewModel
+<div asp-validation-summary="All" class="text-danger mb-3"></div>
+<div class="mb-3">
+    <label asp-for="VersionNumber" class="form-label"></label>
+    <input asp-for="VersionNumber" class="form-control" />
+    <span asp-validation-for="VersionNumber" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ReleaseDate" class="form-label"></label>
+    <input asp-for="ReleaseDate" type="date" class="form-control" />
+    <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ImportInstructions" class="form-label"></label>
+    <textarea asp-for="ImportInstructions" rows="8" class="form-control"></textarea>
+    <span asp-validation-for="ImportInstructions" class="text-danger"></span>
+</div>
