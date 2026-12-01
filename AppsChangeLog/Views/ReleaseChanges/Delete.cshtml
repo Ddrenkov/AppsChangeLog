@@ -1,0 +1,10 @@
+@model AppsChangeLog.Models.ReleaseChange
+@{ ViewData["Title"] = "Delete change"; }
+<div class="page-header"><h1>Delete change</h1></div>
+<div class="content-panel">
+    <p>Delete <strong>@Model.Title</strong> from release @Model.Release.VersionNumber?</p>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a asp-controller="Releases" asp-action="Details" asp-route-id="@Model.ReleaseId" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
