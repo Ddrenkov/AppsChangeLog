@@ -18,6 +18,7 @@ public abstract class ServiceTestBase : IDisposable
     protected IVendorService Vendors { get; }
     protected IReleaseService Releases { get; }
     protected ICategoryService Categories { get; }
+    protected IReleaseChangeService Changes { get; }
 
     protected static ClaimsPrincipal Admin => Principal("admin", "Admin");
     protected static ClaimsPrincipal VendorA => Principal("vendor-a", "Vendor");
@@ -36,6 +37,7 @@ public abstract class ServiceTestBase : IDisposable
         services.AddScoped<IVendorService, VendorService>();
         services.AddScoped<IReleaseService, ReleaseService>();
         services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IReleaseChangeService, ReleaseChangeService>();
 
         provider = services.BuildServiceProvider(validateScopes: true);
         scope = provider.CreateScope();
@@ -44,6 +46,7 @@ public abstract class ServiceTestBase : IDisposable
         Vendors = scope.ServiceProvider.GetRequiredService<IVendorService>();
         Releases = scope.ServiceProvider.GetRequiredService<IReleaseService>();
         Categories = scope.ServiceProvider.GetRequiredService<ICategoryService>();
+        Changes = scope.ServiceProvider.GetRequiredService<IReleaseChangeService>();
 
         Context.Vendors.AddRange(
             new Vendor { Id = 1, Name = "Alpha" },

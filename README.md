@@ -2,7 +2,9 @@
 
 AppsChangeLog keeps the latest information about company apps in one place. Each app has a vendor, version number, release date, changes, and steps for importing it into the company system.
 
-There is no release history. When an app is updated, the old information is replaced.
+Each app has a release history. The dashboard shows the latest release by its release date. If two releases have the same date, the one added later is shown.
+
+Open an app to add a release or read older versions. Each release has its own import instructions and a list of changes. You can add, edit, and delete change entries. Editing the app itself changes its name, vendor, and category. A new app gets its first release when it is created.
 
 ## What users can do
 
@@ -106,7 +108,7 @@ Run the tests from the solution folder:
 dotnet test AppsChangeLog.sln
 ```
 
-The tests check service rules for apps, vendors, and releases. Each test uses a separate database in memory. Your SQL Server data is not changed. These tests do not check SQL Server constraints or migrations.
+The tests check service rules for apps, vendors, releases, and release changes. HTTP tests also check the pages, form submissions, and anti-forgery protection using a test server. Each test uses a separate database in memory. Your SQL Server data is not changed. These tests do not check SQL Server constraints or migrations.
 
 ## If you get an error
 
