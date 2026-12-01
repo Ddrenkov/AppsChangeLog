@@ -27,6 +27,8 @@
             <tbody>
                 @foreach (var application in Model)
                 {
+                    var latest = application.Releases.OrderByDescending(r => r.ReleaseDate)
+                        .ThenByDescending(r => r.Id).FirstOrDefault();
                     <tr>
                         <td>
                             <a asp-action="Details"
@@ -34,7 +36,7 @@
                                 @application.Name
                             </a>
                         </td>
-                        <td>@application.CurrVersion</td>
+                        <td>@(latest?.VersionNumber ?? application.CurrVersion)</td>
                         <td>@application.Vendor.Name</td>
                         <td>
                             <a asp-action="Edit"

@@ -11,11 +11,14 @@ namespace AppsChangeLog.Controllers
     {
         private readonly IApplicationService applicationService;
         private readonly ICategoryService categoryService;
+        private readonly IReleaseService releaseService;
 
-        public ApplicationsController(IApplicationService applicationService, ICategoryService categoryService)
+        public ApplicationsController(IApplicationService applicationService,
+            ICategoryService categoryService, IReleaseService releaseService)
         {
             this.applicationService = applicationService;
             this.categoryService = categoryService;
+            this.releaseService = releaseService;
         }
 
         [HttpGet]
@@ -40,7 +43,9 @@ namespace AppsChangeLog.Controllers
                 return NotFound();
             }
 
-            return View(application);
+            var releases = await releaseService.GetByApplicationAsync(id, User);
+            if (releases == null) return NotFound();
+            return View(new ApplicationDetailsViewModel { Application = application, Releases = releases });
         }
 
         [HttpGet]
@@ -89,7 +94,7 @@ namespace AppsChangeLog.Controllers
                 return NotFound();
             }
 
-            var model = ApplicationFormViewModel.FromApplication(application);
+            var model = ApplicationEditViewModel.FromApplication(application);
             await LoadOptionsAsync(model);
             return View(model);
         }
@@ -98,8 +103,8 @@ namespace AppsChangeLog.Controllers
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Vendor")]
         public async Task<IActionResult> Edit(
-            int id,
-            ApplicationFormViewModel application)
+            [FromRoute] int id,
+            ApplicationEditViewModel application)
         {
             var existingApplication = await applicationService.GetByIdAsync(id, User);
             if (existingApplication == null)
@@ -110,12 +115,12 @@ namespace AppsChangeLog.Controllers
             if (!User.IsInRole("Admin"))
             {
                 application.VendorId = existingApplication.VendorId;
-                ModelState.Remove(nameof(ApplicationFormViewModel.VendorId));
+                ModelState.Remove(nameof(ApplicationEditViewModel.VendorId));
             }
 
             if (ModelState.IsValid)
             {
-                var result = await applicationService.UpdateAsync(id, application.ToApplication(), User);
+                var result = await applicationService.UpdateAsync(id, application.ToApplication(existingApplication), User);
                 if (result.Status == ApplicationOperationStatus.NotFound)
                 {
                     return NotFound();
@@ -173,6 +178,14 @@ namespace AppsChangeLog.Controllers
         }
 
         private async Task LoadOptionsAsync(ApplicationFormViewModel model)
+        {
+            var vendors = await applicationService.GetVendorsAsync(User);
+            var categories = await categoryService.GetOptionsAsync(User);
+            model.VendorOptions = new SelectList(vendors, "Id", "Name", model.VendorId);
+            model.CategoryOptions = new SelectList(categories, "Id", "Name", model.CategoryId);
+        }
+
+        private async Task LoadOptionsAsync(ApplicationEditViewModel model)
         {
             var vendors = await applicationService.GetVendorsAsync(User);
             var categories = await categoryService.GetOptionsAsync(User);

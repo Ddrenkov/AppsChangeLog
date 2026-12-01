@@ -1,4 +1,4 @@
-﻿@model AppsChangeLog.Models.Vendor
+@model AppsChangeLog.Models.Vendor
 
 @{
     ViewData["Title"] = Model.Name;
@@ -25,6 +25,7 @@
     <ul class="list-group">
         @foreach (var application in Model.Applications.OrderBy(a => a.Name))
         {
+            var latest = application.Releases.OrderByDescending(r => r.ReleaseDate).ThenByDescending(r => r.Id).FirstOrDefault();
             <li class="list-group-item">
                 <a asp-controller="Applications"
                    asp-action="Details"
@@ -33,7 +34,7 @@
                 </a>
 
                 <span class="text-muted">
-                    — @application.CurrVersion
+                    — @(latest?.VersionNumber ?? application.CurrVersion)
                 </span>
             </li>
         }

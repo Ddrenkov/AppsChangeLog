@@ -1,4 +1,4 @@
-@model AppsChangeLog.ViewModels.ApplicationFormViewModel
+@model AppsChangeLog.ViewModels.ApplicationEditViewModel
 
 @{
     ViewData["Title"] = "Edit application";
@@ -8,12 +8,13 @@
     <h1>Edit application</h1>
 </div>
 
+<p>Release information is managed from the application details page.</p>
 <div class="content-panel">
     <form asp-action="Edit"
           asp-route-id="@Model.Id"
           method="post">
 
-        <partial name="_ApplicationForm" model="Model" />
+        <partial name="_ApplicationMetadataForm" model="Model" />
 
         <button type="submit" class="btn btn-primary">
             Save changes

@@ -38,6 +38,8 @@ namespace AppsChangeLog.Services
             return await context.Vendors
                 .AsNoTracking()
                 .Include(v => v.Applications)
+                    .ThenInclude(a => a.Releases.OrderByDescending(r => r.ReleaseDate)
+                        .ThenByDescending(r => r.Id).Take(1))
                 .FirstOrDefaultAsync(v => v.Id == id);
         }
 

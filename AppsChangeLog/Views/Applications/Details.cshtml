@@ -1,54 +1,50 @@
-@model AppsChangeLog.Models.Application
-@inject Microsoft.AspNetCore.Identity.UserManager<AppsChangeLog.Models.User> UserManager
-
+@model AppsChangeLog.ViewModels.ApplicationDetailsViewModel
 @{
-    ViewData["Title"] = Model.Name;
-    var currentUser = await UserManager.GetUserAsync(User);
-    bool canEdit = User.IsInRole("Admin")
-        || (User.IsInRole("Vendor") && currentUser?.VendorID == Model.VendorId);
+    var application = Model.Application;
+    var latest = Model.LatestRelease;
+    ViewData["Title"] = application.Name;
 }
 
 <div class="page-header">
-    <h1>@Model.Name</h1>
-
-    @if (canEdit)
-    {
-        <a asp-action="Edit"
-           asp-route-id="@Model.Id"
-           class="btn btn-primary">
-            Edit application
-        </a>
-    }
+    <h1>@application.Name</h1>
+    <div>
+        <a asp-action="Edit" asp-route-id="@application.Id" class="btn btn-outline-primary">Edit application</a>
+        <a asp-controller="Releases" asp-action="Create" asp-route-id="@application.Id" class="btn btn-primary">Add release</a>
+    </div>
 </div>
-
-<div class="content-panel">
+<div class="content-panel mb-4">
     <dl class="row">
         <dt class="col-sm-3">Current version</dt>
-        <dd class="col-sm-9">@Model.CurrVersion</dd>
-
+        <dd class="col-sm-9">@(latest?.VersionNumber ?? application.CurrVersion)</dd>
         <dt class="col-sm-3">Vendor</dt>
-        <dd class="col-sm-9">@Model.Vendor.Name</dd>
-
+        <dd class="col-sm-9">@application.Vendor.Name</dd>
         <dt class="col-sm-3">Category</dt>
-        <dd class="col-sm-9">@(Model.Category?.Name ?? "Not assigned")</dd>
-
+        <dd class="col-sm-9">@(application.Category?.Name ?? "Not assigned")</dd>
         <dt class="col-sm-3">Release date</dt>
-        <dd class="col-sm-9">
-            @Model.ReleaseDate.ToString("dd MMM yyyy")
-        </dd>
+        <dd class="col-sm-9">@((latest?.ReleaseDate ?? application.ReleaseDate).ToString("dd MMM yyyy"))</dd>
     </dl>
-
-    <h2 class="h5 mt-4">What was changed</h2>
-    <div class="release-text">@Model.WhatWasChanged</div>
-
-    <hr class="my-4" />
-
-    <h2 class="h5">Import instructions</h2>
-    <div class="release-text">@Model.InstructionsForImport</div>
+    <h2 class="h5">Changes in the current release</h2>
+    @if (latest != null)
+    {
+        @foreach (var change in latest.Changes.OrderBy(c => c.Id))
+        {
+            <h3 class="h6">@change.Title</h3>
+            <div class="release-text mb-3">@change.Description</div>
+        }
+        @if (!latest.Changes.Any())
+        {
+            <p class="text-muted">No changes have been added to this release.</p>
+        }
+    }
+    else
+    {
+        <div class="release-text">@application.WhatWasChanged</div>
+    }
+    <h2 class="h5 mt-4">Import instructions</h2>
+    <div class="release-text">@(latest?.ImportInstructions ?? application.InstructionsForImport)</div>
 </div>
-
-<a asp-controller="Home"
-   asp-action="Index"
-   class="btn btn-outline-secondary mt-3">
-    Back to dashboard
-</a>
+<div class="content-panel">
+    <h2 class="h4">Release history</h2>
+    <partial name="_ReleaseHistory" model="Model.Releases" />
+</div>
+<a asp-controller="Home" asp-action="Index" class="btn btn-secondary mt-3">Back to dashboard</a>

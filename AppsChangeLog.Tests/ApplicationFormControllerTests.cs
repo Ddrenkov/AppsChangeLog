@@ -10,7 +10,7 @@ public class ApplicationFormControllerTests : ServiceTestBase
 {
     private ApplicationsController ControllerFor(System.Security.Claims.ClaimsPrincipal user)
     {
-        return new ApplicationsController(Applications, Categories)
+        return new ApplicationsController(Applications, Categories, Releases)
         {
             ControllerContext = new ControllerContext
             {
@@ -62,7 +62,7 @@ public class ApplicationFormControllerTests : ServiceTestBase
         var form = ValidForm();
         form.Id = 22;
         form.VendorId = 2;
-        var result = await ControllerFor(VendorA).Edit(11, form);
+        var result = await ControllerFor(VendorA).Edit(11, ApplicationEditViewModel.FromApplication(form.ToApplication()));
 
         Assert.IsType<RedirectToActionResult>(result);
         Assert.Equal(1, (await Applications.GetByIdAsync(11, Admin))!.VendorId);
@@ -75,7 +75,7 @@ public class ApplicationFormControllerTests : ServiceTestBase
     {
         var controller = ControllerFor(VendorA);
         Assert.IsType<NotFoundResult>(await controller.Edit(22));
-        Assert.IsType<NotFoundResult>(await controller.Edit(22, ValidForm()));
+        Assert.IsType<NotFoundResult>(await controller.Edit(22, ApplicationEditViewModel.FromApplication(ValidForm().ToApplication())));
         Assert.Equal("ATM", (await Applications.GetByIdAsync(22, Admin))!.Name);
     }
 

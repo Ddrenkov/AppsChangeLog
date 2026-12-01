@@ -111,7 +111,8 @@ public class ApplicationServiceTests : ServiceTestBase
         Assert.Equal(ApplicationOperationStatus.Success, result.Status);
         Assert.Equal(1, saved.VendorId);
         Assert.Equal(2, await Context.Vendors.CountAsync());
-        Assert.Equal(2, await Context.ApplicationReleases.CountAsync());
+        Assert.Equal(3, await Context.ApplicationReleases.CountAsync());
+        Assert.Equal(1, await Context.ReleaseChanges.CountAsync());
     }
 
     [Theory]

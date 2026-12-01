@@ -1,7 +1,8 @@
-﻿@model AppsChangeLog.Models.Application
+@model AppsChangeLog.Models.Application
 
 @{
     ViewData["Title"] = "Delete application";
+    var latest = Model.Releases.OrderByDescending(r => r.ReleaseDate).ThenByDescending(r => r.Id).FirstOrDefault();
 }
 
 <div class="page-header">
@@ -13,13 +14,14 @@
          class="text-danger mb-3"></div>
 
     <p>Are you sure you want to delete this application?</p>
+    <p class="text-muted">Its release history and change entries will also be deleted.</p>
 
     <dl class="row">
         <dt class="col-sm-3">Name</dt>
         <dd class="col-sm-9">@Model.Name</dd>
 
         <dt class="col-sm-3">Version</dt>
-        <dd class="col-sm-9">@Model.CurrVersion</dd>
+        <dd class="col-sm-9">@(latest?.VersionNumber ?? Model.CurrVersion)</dd>
 
         <dt class="col-sm-3">Vendor</dt>
         <dd class="col-sm-9">@Model.Vendor.Name</dd>

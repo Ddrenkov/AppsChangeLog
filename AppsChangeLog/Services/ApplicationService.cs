@@ -39,6 +39,8 @@ namespace AppsChangeLog.Services
             }
 
             return await query.Include(a => a.Vendor).Include(a => a.Category)
+                .Include(a => a.Releases.OrderByDescending(r => r.ReleaseDate)
+                    .ThenByDescending(r => r.Id).Take(1))
                 .OrderBy(a => a.Name).ToListAsync();
         }
 
@@ -62,6 +64,8 @@ namespace AppsChangeLog.Services
             }
 
             return await query.Include(a => a.Vendor).Include(a => a.Category)
+                .Include(a => a.Releases.OrderByDescending(r => r.ReleaseDate)
+                    .ThenByDescending(r => r.Id).Take(1))
                 .FirstOrDefaultAsync(a => a.Id == id);
         }
 
@@ -102,6 +106,21 @@ namespace AppsChangeLog.Services
 
             var entity = new AppEntity();
             CopyFields(application, entity);
+            entity.Releases.Add(new ApplicationRelease
+            {
+                VersionNumber = entity.CurrVersion,
+                ReleaseDate = entity.ReleaseDate,
+                ImportInstructions = entity.InstructionsForImport,
+                Changes = new List<ReleaseChange>
+                {
+                    new()
+                    {
+                        Title = "Initial release changes",
+                        Description = entity.WhatWasChanged,
+                        Type = ChangeType.Other
+                    }
+                }
+            });
             context.Applications.Add(entity);
             await context.SaveChangesAsync();
 
