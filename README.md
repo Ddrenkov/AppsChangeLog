@@ -10,6 +10,12 @@ Open an app to add a release or read older versions. Each release has its own im
 
 You must log in to use the website.
 
+The Identity roles are `Administrator` and `User`. Vendor accounts use the `User` role and have a vendor assigned. Their sidebar has Dashboard and My applications. Only administrators see the management links.
+
+Vendor, user, and category management pages are in the `Administration` MVC Area, under `/Administration/Vendors`, `/Administration/Users`, and `/Administration/Categories`.
+
+On startup, old `Admin` and `Vendor` role assignments are moved to `Administrator` and `User`. Existing accounts, vendor assignments, and passwords are kept. Sign in again after this update because the authentication cookie name has changed. Role setup runs outside the isolated Testing environment; the root test account is still created only in Development mode.
+
 Admins can add, edit, and delete apps and vendors. They can also create vendor accounts and delete them.
 
 Admins can manage app categories too. You can choose a category when adding or editing an app, or leave it empty. A category cannot be deleted while an app uses it.

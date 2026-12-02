@@ -9,7 +9,7 @@
     <h1>@application.Name</h1>
     <div>
         <a asp-action="Edit" asp-route-id="@application.Id" class="btn btn-outline-primary">Edit application</a>
-        <a asp-controller="Releases" asp-action="Create" asp-route-id="@application.Id" class="btn btn-primary">Add release</a>
+        <a asp-area="" asp-controller="Releases" asp-action="Create" asp-route-id="@application.Id" class="btn btn-primary">Add release</a>
     </div>
 </div>
 <div class="content-panel mb-4">
@@ -47,4 +47,4 @@
     <h2 class="h4">Release history</h2>
     <partial name="_ReleaseHistory" model="Model.Releases" />
 </div>
-<a asp-controller="Home" asp-action="Index" class="btn btn-secondary mt-3">Back to dashboard</a>
+<a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-secondary mt-3">Back to dashboard</a>

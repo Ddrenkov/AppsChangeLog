@@ -6,7 +6,7 @@
             @foreach (var release in Model.OrderByDescending(r => r.ReleaseDate).ThenByDescending(r => r.Id))
             {
                 <tr>
-                    <td><a asp-controller="Releases" asp-action="Details" asp-route-id="@release.Id">@release.VersionNumber</a></td>
+                    <td><a asp-area="" asp-controller="Releases" asp-action="Details" asp-route-id="@release.Id">@release.VersionNumber</a></td>
                     <td>@release.ReleaseDate.ToString("dd MMM yyyy")</td>
                     <td>@release.Changes.Count</td>
                 </tr>

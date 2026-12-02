@@ -11,7 +11,7 @@
 </div>
 <div class="page-header">
     <h2 class="h4">Changes</h2>
-    <a asp-controller="ReleaseChanges" asp-action="Create" asp-route-id="@Model.Id" class="btn btn-primary">Add change</a>
+    <a asp-area="" asp-controller="ReleaseChanges" asp-action="Create" asp-route-id="@Model.Id" class="btn btn-primary">Add change</a>
 </div>
 @foreach (var change in Model.Changes.OrderBy(c => c.Id))
 {
@@ -19,12 +19,12 @@
         <h3 class="h5">@change.Title</h3>
         <p class="text-muted">@change.Type</p>
         <div class="release-text mb-3">@change.Description</div>
-        <a asp-controller="ReleaseChanges" asp-action="Edit" asp-route-id="@change.Id" class="btn btn-sm btn-outline-primary">Edit</a>
-        <a asp-controller="ReleaseChanges" asp-action="Delete" asp-route-id="@change.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+        <a asp-area="" asp-controller="ReleaseChanges" asp-action="Edit" asp-route-id="@change.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+        <a asp-area="" asp-controller="ReleaseChanges" asp-action="Delete" asp-route-id="@change.Id" class="btn btn-sm btn-outline-danger">Delete</a>
     </div>
 }
 @if (!Model.Changes.Any())
 {
     <p class="text-muted">No changes have been added to this release.</p>
 }
-<a asp-controller="Applications" asp-action="Details" asp-route-id="@Model.ApplicationId" class="btn btn-secondary mt-3">Back to application</a>
+<a asp-area="" asp-controller="Applications" asp-action="Details" asp-route-id="@Model.ApplicationId" class="btn btn-secondary mt-3">Back to application</a>

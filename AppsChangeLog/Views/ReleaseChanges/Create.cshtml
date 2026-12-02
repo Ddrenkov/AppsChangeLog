@@ -5,7 +5,7 @@
     <form asp-action="Create" asp-route-id="@Model.ReleaseId" method="post">
         <partial name="_ChangeForm" model="Model" />
         <button type="submit" class="btn btn-primary">Save change</button>
-        <a asp-controller="Releases" asp-action="Details" asp-route-id="@Model.ReleaseId" class="btn btn-secondary">Cancel</a>
+        <a asp-area="" asp-controller="Releases" asp-action="Details" asp-route-id="@Model.ReleaseId" class="btn btn-secondary">Cancel</a>
     </form>
 </div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }
