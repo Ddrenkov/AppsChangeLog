@@ -13,7 +13,7 @@
         @foreach (var application in Model.Applications.OrderBy(a => a.Name))
         {
             <li class="list-group-item">
-                <a asp-controller="Applications" asp-action="Details" asp-route-id="@application.Id">@application.Name</a>
+                <a asp-area="" asp-controller="Applications" asp-action="Details" asp-route-id="@application.Id">@application.Name</a>
             </li>
         }
         @if (!Model.Applications.Any())

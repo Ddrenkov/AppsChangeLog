@@ -27,7 +27,7 @@
         {
             var latest = application.Releases.OrderByDescending(r => r.ReleaseDate).ThenByDescending(r => r.Id).FirstOrDefault();
             <li class="list-group-item">
-                <a asp-controller="Applications"
+                <a asp-area="" asp-controller="Applications"
                    asp-action="Details"
                    asp-route-id="@application.Id">
                     @application.Name

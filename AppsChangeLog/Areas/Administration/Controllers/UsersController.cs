@@ -1,3 +1,4 @@
+using AppsChangeLog.Security;
 using System.ComponentModel.DataAnnotations;
 using AppsChangeLog.Data;
 using Microsoft.AspNetCore.Authorization;
@@ -7,9 +8,10 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using AppUser = AppsChangeLog.Models.User;
 
-namespace AppsChangeLog.Controllers
+namespace AppsChangeLog.Areas.Administration.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Area("Administration")]
+    [Authorize(Roles = RoleNames.Administrator)]
     public class UsersController : Controller
     {
         private readonly ApplicationDbContext context;
@@ -77,11 +79,11 @@ namespace AppsChangeLog.Controllers
                 return View();
             }
 
-            if (!await roleManager.RoleExistsAsync("Vendor"))
+            if (!await roleManager.RoleExistsAsync(RoleNames.User))
             {
                 ModelState.AddModelError(
                     string.Empty,
-                    "The Vendor role has not been configured.");
+                    "The User role has not been configured.");
 
                 await LoadVendorsAsync(vendorId);
                 return View();
@@ -110,7 +112,7 @@ namespace AppsChangeLog.Controllers
             }
 
             var roleResult = await userManager.AddToRoleAsync(
-                user, "Vendor");
+                user, RoleNames.User);
 
             if (!roleResult.Succeeded)
             {
@@ -186,7 +188,7 @@ namespace AppsChangeLog.Controllers
         private async Task<bool> IsProtectedAccountAsync(AppUser user)
         {
             return user.Id == userManager.GetUserId(User)
-                || await userManager.IsInRoleAsync(user, "Admin");
+                || await userManager.IsInRoleAsync(user, RoleNames.Administrator);
         }
 
         private async Task LoadVendorsAsync(int? selectedId = null)

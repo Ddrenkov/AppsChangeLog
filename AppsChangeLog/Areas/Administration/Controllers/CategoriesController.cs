@@ -1,11 +1,13 @@
+using AppsChangeLog.Security;
 using AppsChangeLog.Services;
 using AppsChangeLog.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace AppsChangeLog.Controllers;
+namespace AppsChangeLog.Areas.Administration.Controllers;
 
-[Authorize(Roles = "Admin")]
+[Area("Administration")]
+    [Authorize(Roles = RoleNames.Administrator)]
 public class CategoriesController : Controller
 {
     private readonly ICategoryService categoryService;

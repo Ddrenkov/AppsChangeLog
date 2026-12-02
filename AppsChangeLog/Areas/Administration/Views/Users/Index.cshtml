@@ -30,7 +30,7 @@
             <tbody>
                 @foreach (var account in Model)
                 {
-                    bool isAdmin = await UserManager.IsInRoleAsync(account, "Admin");
+                    bool isAdmin = await UserManager.IsInRoleAsync(account, RoleNames.Administrator);
 
                     bool isCurrentUser = account.Id == currentUserId;
 

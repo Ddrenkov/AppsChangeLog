@@ -1,11 +1,13 @@
+using AppsChangeLog.Security;
 using AppsChangeLog.Models;
 using AppsChangeLog.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace AppsChangeLog.Controllers
+namespace AppsChangeLog.Areas.Administration.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Area("Administration")]
+    [Authorize(Roles = RoleNames.Administrator)]
     public class VendorsController : Controller
     {
         private readonly IVendorService vendorService;
