@@ -1,3 +1,4 @@
+using AppsChangeLog.Security;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using AppsChangeLog.Data;
@@ -26,7 +27,7 @@ public class CategoryService : ICategoryService
     public async Task<IReadOnlyList<ApplicationCategory>> GetOptionsAsync(ClaimsPrincipal user)
     {
         if (user.Identity?.IsAuthenticated != true
-            || (!user.IsInRole("Admin") && !user.IsInRole("Vendor")))
+            || (!user.IsInRole(RoleNames.Administrator) && !user.IsInRole(RoleNames.User)))
         {
             return Array.Empty<ApplicationCategory>();
         }
@@ -97,7 +98,7 @@ public class CategoryService : ICategoryService
 
     private static bool IsAdmin(ClaimsPrincipal user)
     {
-        return user.Identity?.IsAuthenticated == true && user.IsInRole("Admin");
+        return user.Identity?.IsAuthenticated == true && user.IsInRole(RoleNames.Administrator);
     }
 
     private static Dictionary<string, string> Validate(ApplicationCategory category)

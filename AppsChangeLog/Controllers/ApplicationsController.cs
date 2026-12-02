@@ -1,3 +1,4 @@
+using AppsChangeLog.Security;
 using AppsChangeLog.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,7 +23,7 @@ namespace AppsChangeLog.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = RoleNames.Administrator)]
         public async Task<IActionResult> Index()
         {
             var applications = await applicationService.GetVisibleAsync(User);
@@ -31,6 +32,15 @@ namespace AppsChangeLog.Controllers
                 return Forbid();
             }
 
+            return View(applications);
+        }
+
+        [HttpGet]
+        [Authorize(Roles = RoleNames.ApplicationEditors)]
+        public async Task<IActionResult> My()
+        {
+            var applications = await applicationService.GetVisibleAsync(User);
+            if (applications == null) return Forbid();
             return View(applications);
         }
 
@@ -49,7 +59,7 @@ namespace AppsChangeLog.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = RoleNames.Administrator)]
         public async Task<IActionResult> Create()
         {
             var model = new ApplicationFormViewModel { ReleaseDate = DateTime.Today };
@@ -59,7 +69,7 @@ namespace AppsChangeLog.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = RoleNames.Administrator)]
         public async Task<IActionResult> Create(
             ApplicationFormViewModel application)
         {
@@ -85,7 +95,7 @@ namespace AppsChangeLog.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin,Vendor")]
+        [Authorize(Roles = RoleNames.ApplicationEditors)]
         public async Task<IActionResult> Edit(int id)
         {
             var application = await applicationService.GetByIdAsync(id, User);
@@ -101,7 +111,7 @@ namespace AppsChangeLog.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin,Vendor")]
+        [Authorize(Roles = RoleNames.ApplicationEditors)]
         public async Task<IActionResult> Edit(
             [FromRoute] int id,
             ApplicationEditViewModel application)
@@ -112,7 +122,7 @@ namespace AppsChangeLog.Controllers
                 return NotFound();
             }
 
-            if (!User.IsInRole("Admin"))
+            if (!User.IsInRole(RoleNames.Administrator))
             {
                 application.VendorId = existingApplication.VendorId;
                 ModelState.Remove(nameof(ApplicationEditViewModel.VendorId));
@@ -145,7 +155,7 @@ namespace AppsChangeLog.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = RoleNames.Administrator)]
         public async Task<IActionResult> Delete(int id)
         {
             var application = await applicationService.GetByIdAsync(id, User);
@@ -160,7 +170,7 @@ namespace AppsChangeLog.Controllers
         [HttpPost]
         [ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = RoleNames.Administrator)]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var result = await applicationService.DeleteAsync(id, User);

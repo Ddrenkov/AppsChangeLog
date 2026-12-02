@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Identity;
+using AppsChangeLog.Security;
 using System.Security.Claims;
 using AppsChangeLog.Data;
 using AppsChangeLog.Models;
@@ -19,11 +21,13 @@ public abstract class ServiceTestBase : IDisposable
     protected IReleaseService Releases { get; }
     protected ICategoryService Categories { get; }
     protected IReleaseChangeService Changes { get; }
+    protected RoleManager<IdentityRole> RoleManager { get; }
+    protected UserManager<User> UserManager { get; }
 
-    protected static ClaimsPrincipal Admin => Principal("admin", "Admin");
-    protected static ClaimsPrincipal VendorA => Principal("vendor-a", "Vendor");
-    protected static ClaimsPrincipal VendorB => Principal("vendor-b", "Vendor");
-    protected static ClaimsPrincipal UnassignedVendor => Principal("unassigned", "Vendor");
+    protected static ClaimsPrincipal Admin => Principal("admin", RoleNames.Administrator);
+    protected static ClaimsPrincipal VendorA => Principal("vendor-a", RoleNames.User);
+    protected static ClaimsPrincipal VendorB => Principal("vendor-b", RoleNames.User);
+    protected static ClaimsPrincipal UnassignedVendor => Principal("unassigned", RoleNames.User);
     protected static ClaimsPrincipal Anonymous => new(new ClaimsIdentity());
 
     protected ServiceTestBase()
@@ -32,7 +36,8 @@ public abstract class ServiceTestBase : IDisposable
         services.AddLogging();
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
-        services.AddIdentityCore<User>().AddEntityFrameworkStores<ApplicationDbContext>();
+        services.AddIdentityCore<User>().AddRoles<IdentityRole>()
+            .AddEntityFrameworkStores<ApplicationDbContext>();
         services.AddScoped<IApplicationService, ApplicationService>();
         services.AddScoped<IVendorService, VendorService>();
         services.AddScoped<IReleaseService, ReleaseService>();
@@ -47,6 +52,8 @@ public abstract class ServiceTestBase : IDisposable
         Releases = scope.ServiceProvider.GetRequiredService<IReleaseService>();
         Categories = scope.ServiceProvider.GetRequiredService<ICategoryService>();
         Changes = scope.ServiceProvider.GetRequiredService<IReleaseChangeService>();
+        RoleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        UserManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
 
         Context.Vendors.AddRange(
             new Vendor { Id = 1, Name = "Alpha" },

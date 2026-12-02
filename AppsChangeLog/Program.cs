@@ -33,81 +33,23 @@ namespace AppsChangeLog
 
             builder.Services.ConfigureApplicationCookie(options =>
             {
+                options.Cookie.Name = "AppsChangeLog.Identity";
                 options.LoginPath = "/Account/Login";
                 options.AccessDeniedPath = "/Account/AccessDenied";
             });
 
             var app = builder.Build();
 
-            if (app.Environment.IsDevelopment())
+            if (!app.Environment.IsEnvironment("Testing"))
             {
                 using var scope = app.Services.CreateScope();
+                var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-                var userManager = scope.ServiceProvider
-                    .GetRequiredService<UserManager<User>>();
+                await IdentitySeeder.SeedRolesAsync(roleManager, userManager);
 
-                var roleManager = scope.ServiceProvider
-                    .GetRequiredService<RoleManager<IdentityRole>>();
-
-                if (!await roleManager.RoleExistsAsync("Admin"))
-                {
-                    var result = await roleManager.CreateAsync(
-                        new IdentityRole("Admin"));
-
-                    if (!result.Succeeded)
-                    {
-                        throw new InvalidOperationException(
-                            string.Join("; ", result.Errors.Select(e => e.Description)));
-                    }
-                }
-
-                if (!await roleManager.RoleExistsAsync("Vendor"))
-                {
-                    var result = await roleManager.CreateAsync(
-                        new IdentityRole("Vendor"));
-
-                    if (!result.Succeeded)
-                    {
-                        throw new InvalidOperationException(
-                            string.Join("; ", result.Errors.Select(e => e.Description)));
-                    }
-                }
-
-                var root = await userManager.FindByNameAsync("root");
-
-                if (root == null)
-                {
-                    root = new User
-                    {
-                        UserName = "root",
-                        Email = "root@example.com",
-                        FullName = "Root Administrator",
-                        EmailConfirmed = true
-                    };
-
-                    // Hash this development password without changing other users' rules.
-                    root.PasswordHash =
-                        userManager.PasswordHasher.HashPassword(root, "root");
-
-                    var result = await userManager.CreateAsync(root);
-
-                    if (!result.Succeeded)
-                    {
-                        throw new InvalidOperationException(
-                            string.Join("; ", result.Errors.Select(e => e.Description)));
-                    }
-                }
-
-                if (!await userManager.IsInRoleAsync(root, "Admin"))
-                {
-                    var result = await userManager.AddToRoleAsync(root, "Admin");
-
-                    if (!result.Succeeded)
-                    {
-                        throw new InvalidOperationException(
-                            string.Join("; ", result.Errors.Select(e => e.Description)));
-                    }
-                }
+                if (app.Environment.IsDevelopment())
+                    await IdentitySeeder.SeedDevelopmentAdministratorAsync(userManager);
             }
 
             if (!app.Environment.IsDevelopment())
@@ -123,6 +65,10 @@ namespace AppsChangeLog
 
             app.UseAuthentication();
             app.UseAuthorization();
+
+            app.MapControllerRoute(
+                name: "areas",
+                pattern: "{area:exists}/{controller=Vendors}/{action=Index}/{id?}");
 
             app.MapControllerRoute(
                 name: "default",

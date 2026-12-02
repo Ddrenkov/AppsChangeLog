@@ -1,3 +1,4 @@
+using AppsChangeLog.Security;
 using AppsChangeLog.Services;
 using AppsChangeLog.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -5,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AppsChangeLog.Controllers;
 
-[Authorize(Roles = "Admin,Vendor")]
+[Authorize(Roles = RoleNames.ApplicationEditors)]
 public class ReleasesController : Controller
 {
     private readonly IReleaseService releases;

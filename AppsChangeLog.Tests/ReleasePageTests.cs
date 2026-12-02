@@ -1,3 +1,4 @@
+using AppsChangeLog.Security;
 using System.Net;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
@@ -188,7 +189,10 @@ internal sealed class ReleaseTestApplication : WebApplicationFactory<Program>
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         context.Database.EnsureCreated();
         context.Vendors.AddRange(new Vendor { Id = 1, Name = "Alpha" }, new Vendor { Id = 2, Name = "Beta" });
-        context.Users.Add(new User { Id = "vendor-a", UserName = "alice", FullName = "Alice", VendorID = 1 });
+        context.Users.AddRange(
+            new User { Id = "vendor-a", UserName = "alice", Email = "alice@example.com", FullName = "Alice", VendorID = 1 },
+            new User { Id = "admin", UserName = "test-admin", Email = "admin@example.com", FullName = "Test Administrator" },
+            new User { Id = "unassigned", UserName = "unassigned", Email = "unassigned@example.com", FullName = "Unassigned" });
         context.Applications.AddRange(App(11, 1), App(22, 2));
         context.ApplicationReleases.AddRange(
             new ApplicationRelease { Id = 101, ApplicationId = 11, VersionNumber = "1.0.0", ReleaseDate = new DateTime(2026, 12, 1), ImportInstructions = "Run import" },
@@ -221,7 +225,8 @@ internal sealed class ReleaseTestAuthentication : AuthenticationHandler<Authenti
         var identity = new ClaimsIdentity(new[]
         {
             new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
-            new Claim(ClaimTypes.Name, "Alice"), new Claim(ClaimTypes.Role, "Vendor")
+            new Claim(ClaimTypes.Name, userId.ToString()),
+            new Claim(ClaimTypes.Role, userId.ToString() == "admin" ? RoleNames.Administrator : RoleNames.User)
         }, Scheme.Name);
         return Task.FromResult(AuthenticateResult.Success(
             new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme.Name)));

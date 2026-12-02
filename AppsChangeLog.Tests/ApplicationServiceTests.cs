@@ -1,3 +1,4 @@
+using AppsChangeLog.Security;
 using AppsChangeLog.Models;
 using AppsChangeLog.Services;
 using Microsoft.EntityFrameworkCore;
@@ -33,7 +34,7 @@ public class ApplicationServiceTests : ServiceTestBase
     [Fact]
     public async Task Missing_user_account_has_no_vendor_access()
     {
-        Assert.Null(await Applications.GetVisibleAsync(Principal("deleted-user", "Vendor")));
+        Assert.Null(await Applications.GetVisibleAsync(Principal("deleted-user", RoleNames.User)));
     }
 
     [Fact]

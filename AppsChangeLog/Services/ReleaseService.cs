@@ -1,3 +1,4 @@
+using AppsChangeLog.Security;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using AppsChangeLog.Data;
@@ -183,7 +184,7 @@ namespace AppsChangeLog.Services
         private static bool CanManageReleases(ClaimsPrincipal user)
         {
             return user.Identity?.IsAuthenticated == true
-                && (user.IsInRole("Admin") || user.IsInRole("Vendor"));
+                && (user.IsInRole(RoleNames.Administrator) || user.IsInRole(RoleNames.User));
         }
 
         private static void CopyFields(ApplicationRelease source, ApplicationRelease target)

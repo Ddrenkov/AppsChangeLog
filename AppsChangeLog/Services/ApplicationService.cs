@@ -1,3 +1,4 @@
+using AppsChangeLog.Security;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using AppsChangeLog.Data;
@@ -27,7 +28,7 @@ namespace AppsChangeLog.Services
             }
 
             var query = context.Applications.AsNoTracking();
-            if (!user.IsInRole("Admin"))
+            if (!user.IsInRole(RoleNames.Administrator))
             {
                 var vendorId = await GetVendorIdAsync(user);
                 if (vendorId == null)
@@ -52,7 +53,7 @@ namespace AppsChangeLog.Services
             }
 
             var query = context.Applications.AsNoTracking();
-            if (!user.IsInRole("Admin"))
+            if (!user.IsInRole(RoleNames.Administrator))
             {
                 var vendorId = await GetVendorIdAsync(user);
                 if (vendorId == null)
@@ -77,7 +78,7 @@ namespace AppsChangeLog.Services
             }
 
             var query = context.Vendors.AsNoTracking();
-            if (!user.IsInRole("Admin"))
+            if (!user.IsInRole(RoleNames.Administrator))
             {
                 var vendorId = await GetVendorIdAsync(user);
                 if (vendorId == null)
@@ -186,7 +187,7 @@ namespace AppsChangeLog.Services
 
         private async Task<int?> GetVendorIdAsync(ClaimsPrincipal principal)
         {
-            if (!principal.IsInRole("Vendor"))
+            if (!principal.IsInRole(RoleNames.User))
             {
                 return null;
             }
@@ -197,7 +198,7 @@ namespace AppsChangeLog.Services
 
         private static bool IsAdmin(ClaimsPrincipal user)
         {
-            return user.Identity?.IsAuthenticated == true && user.IsInRole("Admin");
+            return user.Identity?.IsAuthenticated == true && user.IsInRole(RoleNames.Administrator);
         }
 
         private async Task<Dictionary<string, string>> ValidateAsync(AppEntity application)

@@ -1,3 +1,4 @@
+using AppsChangeLog.Security;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using AppsChangeLog.Data;
@@ -77,7 +78,7 @@ public class ReleaseChangeService : IReleaseChangeService
     }
 
     private static bool CanManage(ClaimsPrincipal user) => user.Identity?.IsAuthenticated == true
-        && (user.IsInRole("Admin") || user.IsInRole("Vendor"));
+        && (user.IsInRole(RoleNames.Administrator) || user.IsInRole(RoleNames.User));
 
     private static void CopyFields(ReleaseChange source, ReleaseChange target)
     {

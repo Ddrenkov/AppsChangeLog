@@ -1,3 +1,4 @@
+using AppsChangeLog.Security;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using AppsChangeLog.Data;
@@ -128,7 +129,7 @@ namespace AppsChangeLog.Services
 
         private static bool IsAdmin(ClaimsPrincipal user)
         {
-            return user.Identity?.IsAuthenticated == true && user.IsInRole("Admin");
+            return user.Identity?.IsAuthenticated == true && user.IsInRole(RoleNames.Administrator);
         }
 
         private static Dictionary<string, string> Validate(Vendor vendor)
