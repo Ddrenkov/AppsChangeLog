@@ -22,6 +22,8 @@ Admins can manage app categories too. You can choose a category when adding or e
 
 Vendor users can see and edit their own vendor’s apps. They cannot see apps from other vendors or add and delete apps.
 
+Dashboard, My applications, and Manage applications have search by app name and a category filter. Administrators can also filter by vendor. Lists show 10 apps per page by default, with options for 5, 10, 20, or 50. Page links keep the selected filters. Search starts from page 1. Vendor users still see only their own vendor's apps, even if they change the URL filters.
+
 You cannot delete a vendor while it has apps or users. Admin accounts are also protected from deletion.
 
 ## Tools used
