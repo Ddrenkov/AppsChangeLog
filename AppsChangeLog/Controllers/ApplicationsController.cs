@@ -24,24 +24,26 @@ namespace AppsChangeLog.Controllers
 
         [HttpGet]
         [Authorize(Roles = RoleNames.Administrator)]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index([FromQuery] ApplicationListViewModel model)
         {
-            var applications = await applicationService.GetVisibleAsync(User);
-            if (applications == null)
+            var result = await applicationService.SearchAsync(model.ToSearchOptions(), User);
+            if (result == null)
             {
                 return Forbid();
             }
 
-            return View(applications);
+            model.SetResult(result, User.IsInRole(RoleNames.Administrator));
+            return View(model);
         }
 
         [HttpGet]
         [Authorize(Roles = RoleNames.ApplicationEditors)]
-        public async Task<IActionResult> My()
+        public async Task<IActionResult> My([FromQuery] ApplicationListViewModel model)
         {
-            var applications = await applicationService.GetVisibleAsync(User);
-            if (applications == null) return Forbid();
-            return View(applications);
+            var result = await applicationService.SearchAsync(model.ToSearchOptions(), User);
+            if (result == null) return Forbid();
+            model.SetResult(result, User.IsInRole(RoleNames.Administrator));
+            return View(model);
         }
 
         [HttpGet]

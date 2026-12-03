@@ -1,0 +1,43 @@
+@model AppsChangeLog.ViewModels.ApplicationListViewModel
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+}
+<form asp-area="" asp-controller="@controller" asp-action="@action" method="get" class="content-panel mb-4">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <input type="hidden" name="Page" value="1" />
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label asp-for="SearchTerm" class="form-label">Application name</label>
+            <input asp-for="SearchTerm" class="form-control" maxlength="100" placeholder="Search applications" />
+        </div>
+        <div class="col-md-3">
+            <label asp-for="CategoryId" class="form-label">Category</label>
+            <select asp-for="CategoryId" asp-items="Model.CategoryOptions" class="form-select">
+                <option value="">All categories</option>
+            </select>
+        </div>
+        @if (Model.CanFilterVendors)
+        {
+            <div class="col-md-3">
+                <label asp-for="VendorId" class="form-label">Vendor</label>
+                <select asp-for="VendorId" asp-items="Model.VendorOptions" class="form-select">
+                    <option value="">All vendors</option>
+                </select>
+            </div>
+        }
+        <div class="col-md-2">
+            <label asp-for="PageSize" class="form-label">Per page</label>
+            <select asp-for="PageSize" class="form-select">
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+            </select>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a asp-area="" asp-controller="@controller" asp-action="@action" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </div>
+</form>

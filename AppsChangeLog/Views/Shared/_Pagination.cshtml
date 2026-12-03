@@ -1,0 +1,60 @@
+@model AppsChangeLog.Services.Models.ApplicationSearchResult
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    int start = Math.Max(1, Model.Page - 2);
+    int end = (int)Math.Min(Model.TotalPages, (long)Model.Page + 2);
+
+    Dictionary<string, string> RouteFor(int page)
+    {
+        var values = new Dictionary<string, string>
+        {
+            ["page"] = page.ToString(), ["pageSize"] = Model.PageSize.ToString()
+        };
+        if (!string.IsNullOrEmpty(Model.SearchTerm)) values["searchTerm"] = Model.SearchTerm;
+        if (Model.CategoryId.HasValue) values["categoryId"] = Model.CategoryId.Value.ToString();
+        if (Model.VendorId.HasValue) values["vendorId"] = Model.VendorId.Value.ToString();
+        return values;
+    }
+}
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Application pages" class="mt-4">
+        <p class="text-muted">Page @Model.Page of @Model.TotalPages</p>
+        <ul class="pagination flex-wrap">
+            @if (Model.Page > 1)
+            {
+                <li class="page-item">
+                    <a class="page-link" asp-area="" asp-controller="@controller" asp-action="@action" asp-all-route-data="RouteFor(Model.Page - 1)">Previous</a>
+                </li>
+            }
+            @if (start > 1)
+            {
+                <li class="page-item"><a class="page-link" asp-area="" asp-controller="@controller" asp-action="@action" asp-all-route-data="RouteFor(1)">1</a></li>
+                @if (start > 2) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+            }
+            @for (int page = start; page <= end; page++)
+            {
+                @if (page == Model.Page)
+                {
+                    <li class="page-item active" aria-current="page"><span class="page-link">@(page)</span></li>
+                }
+                else
+                {
+                    <li class="page-item"><a class="page-link" asp-area="" asp-controller="@controller" asp-action="@action" asp-all-route-data="RouteFor(page)">@(page)</a></li>
+                }
+            }
+            @if (end < Model.TotalPages)
+            {
+                @if (end < Model.TotalPages - 1) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+                <li class="page-item"><a class="page-link" asp-area="" asp-controller="@controller" asp-action="@action" asp-all-route-data="RouteFor(Model.TotalPages)">@Model.TotalPages</a></li>
+            }
+            @if (Model.Page < Model.TotalPages)
+            {
+                <li class="page-item">
+                    <a class="page-link" asp-area="" asp-controller="@controller" asp-action="@action" asp-all-route-data="RouteFor(Model.Page + 1)">Next</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

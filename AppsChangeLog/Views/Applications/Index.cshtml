@@ -1,4 +1,4 @@
-@model IEnumerable<AppsChangeLog.Models.Application>
+@model AppsChangeLog.ViewModels.ApplicationListViewModel
 
 @{
     ViewData["Title"] = "Manage applications";
@@ -11,6 +11,8 @@
         Add application
     </a>
 </div>
+
+<partial name="_ApplicationFilters" model="Model" />
 
 <div class="content-panel">
     <div class="table-responsive">
@@ -25,7 +27,7 @@
             </thead>
 
             <tbody>
-                @foreach (var application in Model)
+                @foreach (var application in Model.Result.Items)
                 {
                     var latest = application.Releases.OrderByDescending(r => r.ReleaseDate)
                         .ThenByDescending(r => r.Id).FirstOrDefault();
@@ -54,11 +56,11 @@
                     </tr>
                 }
 
-                @if (!Model.Any())
+                @if (!Model.Result.Items.Any())
                 {
                     <tr>
                         <td colspan="4" class="text-center text-muted py-4">
-                            No applications have been added.
+                            No applications match the selected filters.
                         </td>
                     </tr>
                 }
@@ -66,3 +68,4 @@
         </table>
     </div>
 </div>
+<partial name="_Pagination" model="Model.Result" />

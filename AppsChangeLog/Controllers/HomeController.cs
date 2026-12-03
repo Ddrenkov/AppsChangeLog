@@ -1,3 +1,5 @@
+using AppsChangeLog.Security;
+using AppsChangeLog.ViewModels;
 using System.Diagnostics;
 using AppsChangeLog.Models;
 using AppsChangeLog.Services;
@@ -17,15 +19,16 @@ namespace AppsChangeLog.Controllers
             this.applicationService = applicationService;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index([FromQuery] ApplicationListViewModel model)
         {
-            var applications = await applicationService.GetVisibleAsync(User);
-            if (applications == null)
+            var result = await applicationService.SearchAsync(model.ToSearchOptions(), User);
+            if (result == null)
             {
                 return Forbid();
             }
 
-            return View(applications);
+            model.SetResult(result, User.IsInRole(RoleNames.Administrator));
+            return View(model);
         }
 
         [AllowAnonymous]
