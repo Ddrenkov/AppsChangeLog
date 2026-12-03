@@ -6,6 +6,7 @@ using AppsChangeLog.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using AppEntity = AppsChangeLog.Models.Application;
+using AppsChangeLog.Services.Models;
 
 namespace AppsChangeLog.Services
 {
@@ -20,54 +21,74 @@ namespace AppsChangeLog.Services
             this.userManager = userManager;
         }
 
+        public async Task<ApplicationSearchResult?> SearchAsync(
+            ApplicationSearchOptions options, ClaimsPrincipal user)
+        {
+            var query = await GetAccessibleQueryAsync(user);
+            if (query == null) return null;
+
+            var searchTerm = options.SearchTerm?.Trim();
+            if (string.IsNullOrEmpty(searchTerm)) searchTerm = null;
+            int? categoryId = options.CategoryId > 0 ? options.CategoryId : null;
+            int? vendorId = IsAdmin(user) && options.VendorId > 0 ? options.VendorId : null;
+
+            if (searchTerm != null)
+            {
+                var name = searchTerm.ToUpperInvariant();
+                query = query.Where(a => a.Name.ToUpper().Contains(name));
+            }
+            if (categoryId.HasValue)
+                query = query.Where(a => a.CategoryId == categoryId.Value);
+            if (vendorId.HasValue)
+                query = query.Where(a => a.VendorId == vendorId.Value);
+
+            var pageSize = options.PageSize is >= 1 and <= 50 ? options.PageSize : 10;
+            var totalCount = await query.CountAsync();
+            var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
+            var page = Math.Clamp(options.Page, 1, totalPages);
+            var items = await WithSummary(query.OrderBy(a => a.Name).ThenBy(a => a.Id)
+                .Skip((page - 1) * pageSize).Take(pageSize)).ToListAsync();
+
+            return new ApplicationSearchResult
+            {
+                Items = items, TotalCount = totalCount, Page = page, PageSize = pageSize,
+                SearchTerm = searchTerm, CategoryId = categoryId, VendorId = vendorId,
+                Categories = await context.ApplicationCategories.AsNoTracking()
+                    .OrderBy(c => c.Name).ToListAsync(),
+                Vendors = IsAdmin(user) ? await GetVendorsAsync(user) : Array.Empty<Vendor>()
+            };
+        }
+
         public async Task<IReadOnlyList<AppEntity>?> GetVisibleAsync(ClaimsPrincipal user)
         {
-            if (user.Identity?.IsAuthenticated != true)
-            {
-                return null;
-            }
-
-            var query = context.Applications.AsNoTracking();
-            if (!user.IsInRole(RoleNames.Administrator))
-            {
-                var vendorId = await GetVendorIdAsync(user);
-                if (vendorId == null)
-                {
-                    return null;
-                }
-
-                query = query.Where(a => a.VendorId == vendorId.Value);
-            }
-
-            return await query.Include(a => a.Vendor).Include(a => a.Category)
-                .Include(a => a.Releases.OrderByDescending(r => r.ReleaseDate)
-                    .ThenByDescending(r => r.Id).Take(1))
-                .OrderBy(a => a.Name).ToListAsync();
+            var query = await GetAccessibleQueryAsync(user);
+            if (query == null) return null;
+            return await WithSummary(query).OrderBy(a => a.Name).ThenBy(a => a.Id).ToListAsync();
         }
 
         public async Task<AppEntity?> GetByIdAsync(int id, ClaimsPrincipal user)
         {
-            if (user.Identity?.IsAuthenticated != true)
-            {
-                return null;
-            }
+            var query = await GetAccessibleQueryAsync(user);
+            if (query == null) return null;
+            return await WithSummary(query).FirstOrDefaultAsync(a => a.Id == id);
+        }
 
+        private async Task<IQueryable<AppEntity>?> GetAccessibleQueryAsync(ClaimsPrincipal user)
+        {
+            if (user.Identity?.IsAuthenticated != true) return null;
             var query = context.Applications.AsNoTracking();
-            if (!user.IsInRole(RoleNames.Administrator))
-            {
-                var vendorId = await GetVendorIdAsync(user);
-                if (vendorId == null)
-                {
-                    return null;
-                }
+            if (user.IsInRole(RoleNames.Administrator)) return query;
 
-                query = query.Where(a => a.VendorId == vendorId.Value);
-            }
+            var vendorId = await GetVendorIdAsync(user);
+            if (vendorId == null) return null;
+            return query.Where(a => a.VendorId == vendorId.Value);
+        }
 
-            return await query.Include(a => a.Vendor).Include(a => a.Category)
+        private static IQueryable<AppEntity> WithSummary(IQueryable<AppEntity> query)
+        {
+            return query.Include(a => a.Vendor).Include(a => a.Category)
                 .Include(a => a.Releases.OrderByDescending(r => r.ReleaseDate)
-                    .ThenByDescending(r => r.Id).Take(1))
-                .FirstOrDefaultAsync(a => a.Id == id);
+                    .ThenByDescending(r => r.Id).Take(1));
         }
 
         public async Task<IReadOnlyList<Vendor>> GetVendorsAsync(ClaimsPrincipal user)
