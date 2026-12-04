@@ -62,6 +62,8 @@ namespace AppsChangeLog
                 app.UseHsts();
             }
 
+            app.UseStatusCodePagesWithReExecute("/Errors/Status/{0}");
+
             app.UseHttpsRedirection();
             app.UseStaticFiles();
 

@@ -38,6 +38,7 @@ namespace AppsChangeLog.Controllers
             NoStore = true)]
         public IActionResult Error()
         {
+            Response.StatusCode = StatusCodes.Status500InternalServerError;
             return View(new ErrorViewModel
             {
                 RequestId = Activity.Current?.Id
