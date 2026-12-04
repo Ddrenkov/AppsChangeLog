@@ -50,6 +50,10 @@ namespace AppsChangeLog
 
                 if (app.Environment.IsDevelopment())
                     await IdentitySeeder.SeedDevelopmentAdministratorAsync(userManager);
+
+                if (SampleDataSeeder.IsEnabled(app.Environment, app.Configuration))
+                    await SampleDataSeeder.SeedAsync(
+                        scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(), userManager);
             }
 
             if (!app.Environment.IsDevelopment())
