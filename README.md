@@ -88,6 +88,25 @@ To make a vendor account, open **Manage users**, enter the user’s details, and
 
 New passwords must have at least 6 characters, including uppercase and lowercase letters, a number, and a special character.
 
+## Sample data
+
+Sample data is off by default. To try it, set `SeedSampleData` to `true` in `AppsChangeLog/appsettings.Development.json` and start the app with the http profile. Apply the existing migrations first. This setting works only in Development mode.
+
+The app adds two vendors, two categories, and two apps. Each app has two releases with import steps and change entries. You can use these vendor accounts:
+
+| Email / username | Password | Vendor |
+| --- | --- | --- |
+| `office.demo@example.com` | `Demo!123` | Demo Office Software |
+| `banking.demo@example.com` | `Demo!123` | Demo Banking Software |
+
+Use `root` / `root` to try the administrator pages. These accounts are for local testing.
+
+Starting again does not add the same sample records twice. Existing accounts keep their passwords, vendors, and roles. Existing apps and releases are not updated by the sample setup. Records are found by their names, so turn the setting back to `false` after the first start, before renaming or deleting sample data. Turning it off keeps the data already added.
+
+## Error pages
+
+Missing pages and records show a 404 page. In Production, an unexpected error shows a 500 page with a request ID. It does not show the exception text. Development mode still shows details for debugging. Error pages keep their HTTP status codes and have a link back to login or the dashboard.
+
 ## Database settings
 
 The default connection is in `AppsChangeLog/appsettings.json`. It uses `(localdb)\MSSQLLocalDB` and a database named `AppsChangeLog`. It uses your Windows account, so no SQL password is needed.
