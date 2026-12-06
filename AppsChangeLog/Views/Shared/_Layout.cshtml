@@ -24,6 +24,10 @@
             <partial name="_Sidebar" />
 
             <main class="main-content">
+                <button type="button" class="btn btn-outline-primary d-md-none mb-3"
+                        data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar">
+                    Menu
+                </button>
                 @RenderBody()
             </main>
         </div>
@@ -37,6 +41,7 @@
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

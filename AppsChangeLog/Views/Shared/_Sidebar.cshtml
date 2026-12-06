@@ -6,7 +6,9 @@
         ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
 }
 
-<aside class="sidebar">
+<aside class="sidebar offcanvas offcanvas-start" id="sidebar" tabindex="-1" aria-label="Main menu">
+    <button type="button" class="btn-close d-md-none align-self-end mb-3"
+            data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
     <a class="sidebar-title"
        asp-area="" asp-controller="Home"
        asp-action="Index">
