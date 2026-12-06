@@ -137,6 +137,24 @@ dotnet test AppsChangeLog.sln
 
 The tests check service rules for apps, vendors, releases, and release changes. HTTP tests also check the pages, form submissions, and anti-forgery protection using a test server. Each test uses a separate database in memory. Your SQL Server data is not changed. These tests do not check SQL Server constraints or migrations.
 
+To run the tests and measure service line coverage, use a terminal in the solution folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\Test-Coverage.ps1
+```
+
+The script prints the result for each service and the total. It fails if tests fail, a service is missing from the report, or total coverage is below 65%. It measures concrete service files, including async methods, and counts each source line once. Views, controllers, and migrations are not part of this percentage.
+
+Each run saves its XML report, test results, and `summary.md` in a new folder under `artifacts/coverage`. These files stay outside Git. To use a higher target, add `-MinimumCoverage 75` to the command. Do not compare this result with a percentage for the whole application.
+
+Last local check on 6 December 2026: 201 tests passed. Service line coverage was 93.52% (534 of 571 measured lines).
+
+## Small screens and forms
+
+On a phone, use the Menu button to open the light blue sidebar from the left. Close it with the close button, Escape, or a click outside it. On a larger screen, the sidebar stays visible. Wide tables scroll inside their panel, so the form can use the screen width.
+
+After a rejected form submission, the page moves keyboard focus to the error summary. Field errors also appear below the input. Correct the values and submit again.
+
 ## If you get an error
 
 - If **https** does not start, try **http**.
