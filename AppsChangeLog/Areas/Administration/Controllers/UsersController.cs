@@ -1,5 +1,5 @@
 using AppsChangeLog.Security;
-using System.ComponentModel.DataAnnotations;
+using AppsChangeLog.ViewModels;
 using AppsChangeLog.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -44,24 +44,14 @@ namespace AppsChangeLog.Areas.Administration.Controllers
         public async Task<IActionResult> Create()
         {
             await LoadVendorsAsync();
-            return View();
+            return View(new UserFormViewModel());
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(
-            [Required, MaxLength(100)] string fullName,
-            [Required, EmailAddress, MaxLength(254)] string email,
-            [Required] string password,
-            [Required] string confirmPassword,
-            int vendorId)
+        public async Task<IActionResult> Create(UserFormViewModel model)
         {
-            if (password != confirmPassword)
-            {
-                ModelState.AddModelError(
-                    nameof(confirmPassword),
-                    "The passwords do not match.");
-            }
+            var vendorId = model.VendorId;
 
             var vendorExists = await context.Vendors
                 .AnyAsync(v => v.Id == vendorId);
@@ -76,7 +66,7 @@ namespace AppsChangeLog.Areas.Administration.Controllers
             if (!ModelState.IsValid)
             {
                 await LoadVendorsAsync(vendorId);
-                return View();
+                return View(model);
             }
 
             if (!await roleManager.RoleExistsAsync(RoleNames.User))
@@ -86,14 +76,14 @@ namespace AppsChangeLog.Areas.Administration.Controllers
                     "The User role has not been configured.");
 
                 await LoadVendorsAsync(vendorId);
-                return View();
+                return View(model);
             }
 
             var user = new AppUser
             {
-                FullName = fullName.Trim(),
-                UserName = email.Trim(),
-                Email = email.Trim(),
+                FullName = model.FullName.Trim(),
+                UserName = model.Email.Trim(),
+                Email = model.Email.Trim(),
                 VendorID = vendorId
             };
 
@@ -101,14 +91,14 @@ namespace AppsChangeLog.Areas.Administration.Controllers
                 await context.Database.BeginTransactionAsync();
 
             var createResult = await userManager.CreateAsync(
-                user, password);
+                user, model.Password);
 
             if (!createResult.Succeeded)
             {
                 AddIdentityErrors(createResult);
 
                 await LoadVendorsAsync(vendorId);
-                return View();
+                return View(model);
             }
 
             var roleResult = await userManager.AddToRoleAsync(
@@ -119,7 +109,7 @@ namespace AppsChangeLog.Areas.Administration.Controllers
                 AddIdentityErrors(roleResult);
 
                 await LoadVendorsAsync(vendorId);
-                return View();
+                return View(model);
             }
 
             await transaction.CommitAsync();
