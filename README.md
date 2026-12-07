@@ -35,6 +35,29 @@ You cannot delete a vendor while it has apps or users. Admin accounts are also p
 - ASP.NET Core Identity
 - Razor and Bootstrap
 
+## Project structure
+
+`AppsChangeLog` is the MVC website. `AppsChangeLog.Tests` holds the automated tests.
+
+| Folder | What is in it |
+| --- | --- |
+| `Models` | Database entities and their validation rules |
+| `ViewModels` | Fields used by forms and list pages |
+| `Controllers` | Website actions for login, apps, releases, and changes |
+| `Areas/Administration` | Vendor, user, and category management |
+| `Services` | Rules for apps, vendors, categories, releases, and changes |
+| `Data` | EF Core context and startup data setup |
+| `Migrations` | Database changes, including the old release data import |
+| `Views` and `wwwroot` | Razor pages, styles, and browser scripts |
+
+Controllers use service interfaces through dependency injection. Services check access before reading or changing application data. Account management uses ASP.NET Core Identity. Creating a user and assigning their role share a database transaction.
+
+The main entities are `Application`, `Vendor`, `ApplicationCategory`, `ApplicationRelease`, and `ReleaseChange`. `User` extends the Identity user and can belong to a vendor. An application has one vendor, an optional category, and many releases. Each release has its own change entries. The version number must be unique within its application.
+
+The old version fields in `Application` are kept for the original data and first-release form. The website reads current release details from `ApplicationRelease`, with the old fields as a fallback. It does not update the old fields every time a release changes.
+
+Forms use validation attributes and server checks. POST forms have anti-forgery tokens. User text is displayed with Razor encoding. A vendor cannot change ownership by posting another vendor or application ID.
+
 ## Run the app
 
 You need Windows, .NET 8 SDK, and SQL Server Express LocalDB. LocalDB can be installed from Visual Studio Installer.
@@ -147,13 +170,17 @@ The script prints the result for each service and the total. It fails if tests f
 
 Each run saves its XML report, test results, and `summary.md` in a new folder under `artifacts/coverage`. These files stay outside Git. To use a higher target, add `-MinimumCoverage 75` to the command. Do not compare this result with a percentage for the whole application.
 
-Last local check on 6 December 2026: 201 tests passed. Service line coverage was 93.52% (534 of 571 measured lines).
+Final local check on 7 December 2026: 208 tests passed in a clean source copy. Service line coverage in Release was 94.16% (419 of 445 measured lines). Add `-Configuration Release` to the coverage command to use that build configuration.
 
 ## Small screens and forms
 
 On a phone, use the Menu button to open the light blue sidebar from the left. Close it with the close button, Escape, or a click outside it. On a larger screen, the sidebar stays visible. Wide tables scroll inside their panel, so the form can use the screen width.
 
-After a rejected form submission, the page moves keyboard focus to the error summary. Field errors also appear below the input. Correct the values and submit again.
+After a rejected form submission, the page moves keyboard focus to the error summary. Field errors also appear below the input. Correct the values and submit again. The new-user form keeps the name, email, and vendor after an error. Password fields stay empty.
+
+## Final verification
+
+See [the final check record](docs/FINAL-CHECK.md) for the checks completed on 7 December 2026 and the SQL Server checks still needed. [Release notes](docs/RELEASE-NOTES.md) describe this version.
 
 ## If you get an error
 
