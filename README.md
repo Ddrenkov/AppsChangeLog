@@ -170,7 +170,7 @@ The script prints the result for each service and the total. It fails if tests f
 
 Each run saves its XML report, test results, and `summary.md` in a new folder under `artifacts/coverage`. These files stay outside Git. To use a higher target, add `-MinimumCoverage 75` to the command. Do not compare this result with a percentage for the whole application.
 
-Final local check on 7 December 2026: 208 tests passed in a clean source copy. Service line coverage in Release was 94.16% (419 of 445 measured lines). Add `-Configuration Release` to the coverage command to use that build configuration.
+Test results from 7 December 2026: 208 tests passed. Service line coverage in Release was 94.16% (419 of 445 measured lines). Add `-Configuration Release` to the coverage command to use that build configuration.
 
 ## Small screens and forms
 
@@ -180,7 +180,7 @@ After a rejected form submission, the page moves keyboard focus to the error sum
 
 ## Final verification
 
-See [the final check record](docs/FINAL-CHECK.md) for the checks completed on 7 December 2026 and the SQL Server checks still needed. [Release notes](docs/RELEASE-NOTES.md) describe this version.
+The [test results and SQL setup checklist](docs/FINAL-CHECK.md) list what has been tested and what still needs checking. Changes in this version are listed in the [release notes](docs/RELEASE-NOTES.md).
 
 ## If you get an error
 

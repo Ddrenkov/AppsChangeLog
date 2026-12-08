@@ -18,4 +18,4 @@ The final user-form fix keeps the entered name, email, and vendor after a valida
 
 This update does not add a new migration. Existing databases must already have all five migrations from the repository. Startup can move the old Admin and Vendor roles to Administrator and User. Development sample data is off by default.
 
-Verification on 7 December: 208 tests passed in a clean source copy. Service line coverage in Release was 94.16%. SQL Server execution and the online package vulnerability check still need confirmation. See FINAL-CHECK.md for details and the manual setup steps.
+Test results from 7 December: 208 tests passed. Service line coverage in Release was 94.16%. SQL Server integration and the online package vulnerability check are still pending. See [the test checklist](FINAL-CHECK.md) for details and setup steps.

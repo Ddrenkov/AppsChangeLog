@@ -2,28 +2,28 @@
 
 ## Checks completed
 
-The code was copied to a new folder without bin, obj, .vs, Git data, or old test results. The copy included the current changes waiting for commit. Restore used the existing NuGet package cache. This was a source-only local copy, not a download from GitHub or a test on a new computer.
+The results below are from a local Release build. Package restore used cached NuGet packages. Setup on a new computer has not been tested.
 
 | Check | Result |
 | --- | --- |
-| Package restore in the clean copy | Passed with NU1900 warnings |
-| Release build in the clean copy | Passed, 0 errors |
+| Package restore | Passed with NU1900 warnings |
+| Release build | Passed, 0 errors |
 | Full test run in Release | 208 passed, 0 failed, 0 skipped |
 | Service line coverage in Release | 94.16%, 419 of 445 measured lines |
 | Required service coverage | 65%, passed |
-| Seven new Identity workflow tests | Passed |
+| Identity workflow tests | Passed |
 | EF model and last migration | Match; no pending model changes |
 | Idempotent migration SQL generation | Passed |
 | SQL migrations applied to a new database | Not run |
 | SQL cascade deletes, unique index, and transaction rollback | Not run against SQL Server |
 
-NU1900 means NuGet could not reach its vulnerability data service. Packages restored from the cache, but an online vulnerability check was not completed. No warning setting was disabled.
+NU1900 means NuGet could not reach its vulnerability data service. Packages restored from the cache, but an online vulnerability check was not completed. An online vulnerability check is still needed.
 
 Release builds can have fewer measured source lines than Debug builds. The percentage above is for concrete service files, not the whole website.
 
 The HTTP tests use real ASP.NET Core Identity cookies, passwords, anti-forgery tokens, and separate clients. Their database is in memory. Transactions are ignored in that test provider, so these tests do not prove SQL rollback behavior.
 
-The new workflow checks cover:
+The workflow tests cover:
 
 - Anonymous access redirects to login.
 - Wrong passwords and missing anti-forgery tokens do not sign a user in.
@@ -38,13 +38,13 @@ The new workflow checks cover:
 - Invalid user forms keep the name, email, and vendor without returning passwords.
 - Change descriptions are HTML encoded.
 
-The mobile layout was checked in a browser on 6 December at widths of 375 and 1280 pixels. This check covered the left menu, resizing, table scrolling, and a rejected release form. It was not repeated for every page on 7 December.
+Browser checks at 375 and 1280 pixels covered the left menu, resizing, table scrolling, and validation on the release form. Not every page was checked at both sizes.
 
 ## SQL Server check still needed
 
-LocalDB could not be opened from the verification environment because its instance configuration was inaccessible. The named SQL Server instance also timed out. No existing application database was changed.
+SQL Server integration checks have not been completed. The automated tests use an in-memory database, so migration execution and SQL constraints still need testing on SQL Server.
 
-After committing and pushing, use a fresh clone for the checks below. Stop any running copy of the app first. Run the commands in View > Terminal from the solution folder.
+Use a separate project copy and a new database for the checks below. Stop any running copy of the app first. Run the commands in View > Terminal from the solution folder.
 
 Start with:
 
@@ -83,9 +83,3 @@ Open http://localhost:5291 and check:
 10. Check an existing-data migration separately before using it on a database with important old records.
 
 Keep this verification database separate from your normal database. Close the terminal when finished to remove these temporary environment settings. The commands do not remove either database.
-
-## Git and submission
-
-The local history contained 27 commits for the extension before the final three commits. The commit dates were 28, 29, and 30 November, and 1, 2, 3, 4, and 6 December. Three real commits on 7 December bring the extension to 30 commits over nine active dates.
-
-No commits or pushes were made by the verification process. GitHub visibility, the latest remote state, the official deadline, and the course submission were not independently checked. Complete the SQL check before treating the full clean setup as verified.
